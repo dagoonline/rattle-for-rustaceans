@@ -4,7 +4,7 @@ An unofficial, hands-on course that teaches [Rattle](https://github.com/anthropi
 
 Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants. Each one has a worked example, a starter crate that fails to build, the compiler's real output, hints, and a solution that the compiler has verified.
 
-**Read the course:** open [`course.html`](course.html) in a browser (download it, or clone the repository).
+**Read the course:** https://dagoonline.github.io/rattle-for-rustaceans/
 
 ## Setup
 
@@ -45,7 +45,7 @@ To start an exercise over: `cp -r pristine/m03_contracts/starter/. m03_contracts
 - `mNN_*/`: a module's solution crate, with `src/`, `specs/` and `proofs/`.
 - `mNN_*/starter/`: its exercise.
 - `pristine/`: each starter as first given. The page shows these.
-- `course.html`: the course text. `gen_course.py` rebuilds it from the crates: `python3 -I gen_course.py .`
+- `index.html`: the course text, served by GitHub Pages. `gen_course.py` rebuilds it from the crates: `python3 -I gen_course.py .`
 
 ## Licence
 

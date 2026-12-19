@@ -1,4 +1,4 @@
-"""Builds learn/course/course.html from the verified course crates.
+"""Builds index.html from the verified course crates.
 
 Every code block is read from disk, so the page shows exactly what the compiler checked.
 Usage: python3 -I gen_course.py <path to rattle/learn/course>
@@ -552,5 +552,5 @@ td:first-child{{color:#fff}}
 </body>
 </html>
 '''
-(ROOT / "course.html").write_text(page)
-print("wrote", ROOT / "course.html", len(page), "bytes")
+(ROOT / "index.html").write_text(page)
+print("wrote", ROOT / "index.html", len(page), "bytes")
