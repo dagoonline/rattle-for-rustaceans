@@ -1,0 +1,29 @@
+// Exercise 8. This crate verifies, and every function in it is wrong.
+// For each one: find why its contract lets the bug through, write a contract that says what the
+// doc comment says, check that the build now FAILS, and only then fix the body.
+
+const LIMIT: u8 = 10;
+
+/// `Some(LIMIT)` when `x` is at least `LIMIT`, otherwise `None`.
+#[total]
+pub fn cap(x: u8) -> Option<u8>
+    ensures { elim result [ Some LIMIT ↦ 10 ≤ x | None ↦ x < 10 ] }
+{
+    if x >= LIMIT { Some(x) } else { None }
+}
+
+/// The distance between two numbers, |a - b|.
+#[total]
+pub fn distance(a: u8, b: u8) -> u8
+    ensures { result ≡ a - b }
+{
+    if a > b { a - b } else { 0 }
+}
+
+/// Half of `x`, rounded up.
+#[total]
+pub fn half_up(x: u8) -> u8
+    ensures { result ≤ 255 }
+{
+    x / 2
+}

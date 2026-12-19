@@ -1,0 +1,17 @@
+// Exercise 5.
+// 1. `swap` has the classic bug. Read the counterexample, then fix the body.
+// 2. `bump` overflows at 255. Make it stop at 255, and write its `ensures` with `.old` and `.new`
+//    (clauses have a built-in `min`, applied as `min x y`).
+
+#[total]
+pub fn swap(a: &mut u32, b: &mut u32)
+    ensures { (a.new ≡ b.old) × (b.new ≡ a.old) }
+{
+    *a = *b;
+    *b = *a;
+}
+
+#[total]
+pub fn bump(c: &mut u8) {
+    *c += 1;
+}

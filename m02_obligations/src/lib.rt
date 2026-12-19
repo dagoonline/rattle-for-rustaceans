@@ -1,0 +1,24 @@
+// Plain Rattle, no contracts yet. Every `+`, `/`, `%` and `as` is a goal that the prover
+// must discharge: there are no run-time overflow checks.
+
+#[total]
+pub fn average(a: u8, b: u8) -> u8 {
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+
+#[total]
+pub fn widen_average(a: u8, b: u8) -> u8 {
+    ((a as u16 + b as u16) / 2) as u8
+}
+
+// Types are linear unless they are `Drop` or `Copy`.
+#[derive(Drop)]
+pub struct Reading {
+    pub value: u8,
+}
+
+#[total]
+pub fn discard(r: Reading) -> u8 {
+    let v = r.value;
+    v
+}

@@ -1,0 +1,7 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+# The exercise. This one BUILDS: bazel build //learn/course/m08_pitfalls/starter:m08_starter
+rattle_library(
+    name = "m08_starter",
+    tags = ["manual"],
+)

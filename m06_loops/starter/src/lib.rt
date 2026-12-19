@@ -1,0 +1,37 @@
+// Exercise 6. The code and contracts are right; the proofs are not.
+// 1. `count_equal`: its invariant forgets something, so `count += 1` may overflow. Add a bound.
+// 2. `find`: give the loop a measure, `loop-i-measure`, that decreases each round.
+// 3. Then answer the goal that is left for `ensures miss` in proofs/Lib.antt.
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? as item_at };
+
+/// A `for` loop over a slice: needs an invariant, no measure.
+#[total]
+pub fn count_equal(xs: &[u32], key: u32) -> usize
+    ensures { result ≡ specs.occurrences key xs.now }
+{
+    let mut count = 0;
+    for &x in xs {
+        if x == key {
+            count += 1;
+        }
+    }
+    count
+}
+
+/// A `while` loop: needs an invariant and a measure that decreases.
+#[total]
+pub fn find(xs: &[u32], key: u32) -> Option<usize>
+    ensures hit { (i : ℕ) → result ≡ Some i → item_at xs.now i ≡ Some key }
+    ensures miss { result ≡ None → (i : ℕ) → item_at xs.now i ≢ Some key }
+{
+    let mut i = 0;
+    while i < xs.len() {
+        if xs[i] == key {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}

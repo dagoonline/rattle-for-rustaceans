@@ -1,0 +1,21 @@
+// Exercise 4.
+// 1. `get` indexes without a check. Build, read the goal, and add a `requires` so that it proves.
+// 2. Then `first_or` fails, since it can't show what `get` requires. Fix the caller, not `get`.
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? as item_at };
+
+#[total]
+pub fn get(xs: &[u32], i: usize) -> u32
+    ensures { item_at xs.now i ≡ Some result }
+{
+    xs[i]
+}
+
+#[total]
+pub fn first_or(xs: &[u32], default: u32) -> u32
+    ensures empty { length xs.now ≡ 0 → result ≡ default }
+    ensures first { 0 < length xs.now → item_at xs.now 0 ≡ Some result }
+{
+    get(xs, 0)
+}

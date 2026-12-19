@@ -1,0 +1,21 @@
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? as item_at };
+
+/// No bounds check at run time: every caller proves `i` is in bounds.
+#[total]
+pub fn get(xs: &[u32], i: usize) -> u32
+    requires { i < length xs.now }
+    ensures { item_at xs.now i ≡ Some result }
+{
+    xs[i]
+}
+
+/// A caller discharges `get`'s `requires` with its own `if`.
+#[total]
+pub fn first_or(xs: &[u32], default: u32) -> u32
+    ensures empty { length xs.now ≡ 0 → result ≡ default }
+    ensures first { 0 < length xs.now → item_at xs.now 0 ≡ Some result }
+{
+    if xs.len() > 0 { get(xs, 0) } else { default }
+}

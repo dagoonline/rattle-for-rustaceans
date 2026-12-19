@@ -1,0 +1,19 @@
+/// For a `&mut`, `x.old` is the value on entry and `x.new` the value when the borrow ends.
+#[total]
+pub fn swap(a: &mut u32, b: &mut u32)
+    ensures { (a.new ≡ b.old) × (b.new ≡ a.old) }
+{
+    let t = *a;
+    *a = *b;
+    *b = t;
+}
+
+/// Adds one, but stops at 255 instead of overflowing.
+#[total]
+pub fn bump(c: &mut u8)
+    ensures { c.new ≡ min (c.old + 1) 255 }
+{
+    if *c < 255 {
+        *c += 1;
+    }
+}

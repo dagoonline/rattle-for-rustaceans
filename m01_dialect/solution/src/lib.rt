@@ -1,0 +1,6 @@
+// Checking the length first makes the index provably in bounds, so the build accepts it,
+// and the executable contains no bounds check at all.
+
+pub fn tenth(words: &[u32]) -> u32 {
+    if words.len() > 10 { words[10] } else { 0 }
+}

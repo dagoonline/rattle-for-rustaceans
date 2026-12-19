@@ -1,0 +1,40 @@
+// Exercise 9.
+// 1. `bump` breaks the type's invariant. Read the error, then replace it with an `add_two`
+//    that keeps the invariant. It needs a `requires`, so that it can't overflow.
+// 2. Add `ensures even { result % 2 ≡ 0 }` to `get`. Why does that prove with no extra work?
+use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}
+
+impl Even {
+    #[total]
+    pub fn new() -> Even
+        ensures { result ≡ 0 }
+    {
+        Even { n: 0 }
+    }
+
+    #[total]
+    pub fn get(&self) -> u8
+        ensures { result ≡ self.now }
+    {
+        self.n
+    }
+
+    #[total]
+    pub fn bump(&mut self)
+        requires { self.old + 1 < 256 }
+        ensures { self.new ≡ self.old + 1 }
+    {
+        self.n += 1;
+    }
+}

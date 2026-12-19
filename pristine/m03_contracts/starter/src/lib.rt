@@ -1,0 +1,16 @@
+// Exercise 3: `clamp` has a bug. Read the counterexample that the build prints, then fix the body.
+// Then add a second, named clause: `ensures in_range { .. }` saying that lo ≤ result ≤ hi.
+
+#[total]
+pub fn clamp(x: u8, lo: u8, hi: u8) -> u8
+    requires { lo ≤ hi }
+    ensures { result ≡ specs.clamp lo hi x }
+{
+    if x < lo {
+        lo
+    } else if x >= hi {
+        x
+    } else {
+        x
+    }
+}

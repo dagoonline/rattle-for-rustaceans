@@ -1,0 +1,7 @@
+// Exercise 1. This is a `.rt` file, so it is plain Rattle, not the Rust dialect.
+// The same `words[10]` that compiled in main.rs and crashed at run time is refused here.
+// Make it build: return 0 when there is no tenth element. Keep the signature.
+
+pub fn tenth(words: &[u32]) -> u32 {
+    words[10]
+}

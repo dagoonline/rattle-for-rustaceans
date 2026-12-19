@@ -1,0 +1,7 @@
+Rattle for Rustaceans
+An unofficial course. It is not made, reviewed or endorsed by Anthropic.
+
+It is written for Rattle (https://github.com/anthropics/rattle), Copyright 2026 Anthropic PBC,
+licensed under the Apache License 2.0, and verified against its commit 3237c1496.
+Some examples follow examples in that repository: `max` and `larger` from rattle/docs/GUIDE.md,
+`find` and its proof from skills/rattle/SKILL.md, and the `Even` type from rattle/docs/GUIDE.md.

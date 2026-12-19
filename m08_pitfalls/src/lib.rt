@@ -1,0 +1,27 @@
+// The solution: contracts that pin down the result, and bodies that meet them.
+
+const LIMIT: u8 = 10;
+
+/// `Some(LIMIT)` when `x` is at least `LIMIT`, otherwise `None`.
+#[total]
+pub fn cap(x: u8) -> Option<u8>
+    ensures { elim result [ Some v ↦ (v ≡ types.LIMIT) × (10 ≤ x) | None ↦ x < 10 ] }
+{
+    if x >= LIMIT { Some(LIMIT) } else { None }
+}
+
+/// The distance between two numbers, |a - b|.
+#[total]
+pub fn distance(a: u8, b: u8) -> u8
+    ensures { result ≡ max a b - min a b }
+{
+    if a > b { a - b } else { b - a }
+}
+
+/// Half of `x`, rounded up.
+#[total]
+pub fn half_up(x: u8) -> u8
+    ensures { result ≡ (x + 1) / 2 }
+{
+    x / 2 + x % 2
+}

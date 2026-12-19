@@ -1,0 +1,14 @@
+// Exercise 7. The code and contract are right, but the tactic does no induction.
+// Read the two open goals. For each, state the fact about `occurrences` that it needs as a lemma
+// in proofs/Lib.antt, prove it by cases on the list, and add it to the rule set.
+#![targets("x86_64-linux")]
+
+use m06_loops::count_equal;
+
+/// Uses module 6's verified `count_equal` twice. Callers see only its contract, never its body.
+#[total]
+pub fn count_in_both(a: &[u32], b: &[u32], key: u32) -> usize
+    ensures { result ≡ specs.occurrences key (a.now ++ b.now) }
+{
+    count_equal(a, key) + count_equal(b, key)
+}

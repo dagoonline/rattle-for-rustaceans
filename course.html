@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rattle for Rust developers</title>
+<meta name="claude:search" content="A step-by-step course that teaches Rattle, a verified Rust-like language, to Rust developers. Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants, each with a worked example, a failing starter exercise, the real compiler output, hints and a verified solution. Dark page with a rising staircase of modules.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d9cfe3;--dusk:#8f7aa8;--rose:#ff8fa3;--panel:#241628;--line:#3a2840}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0 0 16px}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font:500 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 8px;color:var(--rose)}
+p,li{max-width:70ch;color:var(--soft)}
+a{color:var(--rose)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+p code,li code,summary code,.vs code{background:#2e1d33;padding:1px 5px;border-radius:4px;color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:end}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lede{font-size:18px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;align-items:end;height:clamp(260px,42vh,420px)}
+.step{height:var(--h);background:linear-gradient(180deg,#3b2547,#2a1a31);border-top:3px solid var(--dusk);border-radius:6px 6px 0 0;display:flex;flex-direction:column;justify-content:space-between;padding:8px 6px;text-decoration:none;color:#fff;transition:background .2s}
+.step:hover,.step:focus-visible{background:linear-gradient(180deg,#5a3550,#3b2547);border-top-color:var(--rose);outline:none}
+.step:last-child{border-top-color:var(--rose)}
+.sn{font:500 22px "Inter Tight",sans-serif}
+.st{font-size:13px;line-height:1.25;color:var(--soft);writing-mode:vertical-rl;transform:rotate(180deg);max-height:100%;overflow:hidden}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--dusk);margin-top:8px}
+.ends b{color:var(--rose);font-weight:600}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;align-items:center;max-width:1040px;margin:0 auto;padding:8px 0}
+nav a{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;text-decoration:none;color:var(--soft);border-radius:8px;font-weight:600}
+nav a:hover,nav a:focus-visible{background:var(--panel);color:#fff;outline:2px solid var(--rose)}
+nav .lbl{flex:none;color:var(--dusk);font-size:14px;padding-right:8px}
+.setup{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.mod{border-top:1px solid var(--line)}
+.num{color:var(--dusk);font-size:14px;margin-bottom:4px}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:8px 0 20px}
+.vs>div{background:var(--panel);border-radius:10px;padding:14px 16px}
+.vs>div:last-child{box-shadow:inset 3px 0 0 var(--rose)}
+.vs b{display:block;font-size:14px;color:var(--dusk);font-weight:600}
+.vs p{margin:4px 0 0}
+.code,.out{margin:14px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.ch,.oh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#2a1a30;padding:4px 6px 4px 12px;font-size:13px;color:var(--dusk)}
+.oh{background:#3a1d2a;color:var(--rose);padding:8px 12px}
+pre{margin:0;padding:14px 16px;overflow-x:auto;background:#140b18;line-height:1.5}
+pre code{font-size:13.5px;color:#f3edf7;overflow-wrap:normal;white-space:pre}
+.out pre{background:#1d0d16}
+.out pre code{color:#ffd5dd}
+.cp{font:600 13px Inter,sans-serif;color:#fff;background:transparent;border:1px solid var(--line);border-radius:6px;min-height:36px;min-width:64px;cursor:pointer}
+.cp:hover,.cp:focus-visible{border-color:var(--rose);outline:none}
+.ex{background:var(--panel);border-radius:14px;padding:clamp(16px,2.5vw,28px);margin-top:28px}
+.goal{font-size:18px;color:#fff;margin-top:0}
+.note{font-size:14px;color:var(--dusk)}
+.done{background:#2e1d33;border-radius:8px;padding:10px 14px;color:#fff}
+.done b{color:var(--rose)}
+details{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:#1f1224}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:#fff}
+summary:focus-visible{outline:2px solid var(--rose);border-radius:6px}
+details[open]{padding-bottom:12px}
+.end{background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+th{color:var(--dusk);font-weight:600}
+td:first-child{color:#fff}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dusk)}.st{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+<div class="wrap hero">
+<div>
+<h1>Rattle for Rust developers, in ten crates</h1>
+<p class="lede">Each module adds one idea to the Rust you know. You get a worked example, a starter crate that fails, the compiler's real output, hints, and a solution that the compiler has verified.</p>
+<p>An unofficial course, not from Anthropic. Every example was built with a Rattle compiler bootstrapped from source. The crates are at <a href="https://github.com/dagoonline/rattle-for-rustaceans">github.com/dagoonline/rattle-for-rustaceans</a>.</p>
+</div>
+<div>
+<div class="stairs" aria-label="The ten modules"><a class="step" href="#m1" style="--h:20%"><span class="sn">1</span><span class="st">Your Rust already proves safe</span></a><a class="step" href="#m2" style="--h:28%"><span class="sn">2</span><span class="st">Operators are goals, and types are linear</span></a><a class="step" href="#m3" style="--h:36%"><span class="sn">3</span><span class="st">A contract says what the function returns</span></a><a class="step" href="#m4" style="--h:44%"><span class="sn">4</span><span class="st"><code>requires</code> moves the check to the caller</span></a><a class="step" href="#m5" style="--h:52%"><span class="sn">5</span><span class="st"><code>&amp;mut</code> has a before and an after</span></a><a class="step" href="#m6" style="--h:60%"><span class="sn">6</span><span class="st">Every loop states what it keeps true</span></a><a class="step" href="#m7" style="--h:68%"><span class="sn">7</span><span class="st">Tactics don&#x27;t do induction; you write the lemma</span></a><a class="step" href="#m8" style="--h:76%"><span class="sn">8</span><span class="st">A contract can verify and mean nothing</span></a><a class="step" href="#m9" style="--h:84%"><span class="sn">9</span><span class="st">Types can carry invariants</span></a><a class="step" href="#m10" style="--h:92%"><span class="sn">10</span><span class="st">Capstone: plain Rust on top, proved code below</span></a></div>
+<div class="ends"><span>Plain Rust</span><b>Proved program</b></div>
+</div>
+</div>
+</header>
+<nav class="toc" aria-label="Modules"><div class="scroll band" style="padding-block:0"><span class="lbl">Modules</span><a href="#setup">Setup</a><a href="#m1">1</a><a href="#m2">2</a><a href="#m3">3</a><a href="#m4">4</a><a href="#m5">5</a><a href="#m6">6</a><a href="#m7">7</a><a href="#m8">8</a><a href="#m9">9</a><a href="#m10">10</a><a href="#next">Next</a></div></nav>
+<section class="band setup" id="setup">
+<div class="wrap">
+<h2>Set up once, then loop in seconds</h2>
+<div class="cols">
+<div>
+<p>You need x86-64 Linux with AVX2, and a checkout of <a href="https://github.com/anthropics/rattle">anthropics/rattle</a>. The course was verified at commit <code>3237c14</code>. Build the compiler with <code>./bootstrap.sh</code> in its <code>rattle/</code> folder. That takes about three hours on 12 cores and needs GNU coreutils: on systems where <code>ls --version</code> says uutils, put GNU's tools first on <code>PATH</code>. Install Bazelisk as <code>bazel</code>. The first build of a course crate then checks the logic and standard library: about four minutes and 9&nbsp;GB of disk, cached after that.</p>
+<p>Then clone the exercises into the checkout. The folder name matters, because the build labels are <code>//learn/course/...</code>:</p>
+<div class="code"><div class="ch"><span>Get the exercises</span><button class="cp" type="button">Copy</button></div><pre><code>cd rattle   # the rattle/ folder inside your checkout, next to build/
+git clone https://github.com/dagoonline/rattle-for-rustaceans.git learn/course
+bazel build //learn/course/...   # verifies every solution</code></pre></div>
+<p><b>AnTT</b> is the proof language that ships with Rattle: specs and proofs are written in it, and its checker verifies them. A crate keeps code, specs and proofs apart. To learn what a crate promises, you read the contracts in <code>src/</code> and the definitions in <code>specs/</code>. You never have to read its <code>proofs/</code>, since the build checks them; you will write some from module 6 on.</p>
+</div>
+<div>
+<table class="stack"><thead><tr><th>Path</th><th>Holds</th></tr></thead><tbody>
+<tr><td><code>src/</code></td><td>Code and contracts, <code>.rt</code> (or <code>.rs</code> for the Rust dialect)</td></tr>
+<tr><td><code>specs/</code></td><td>AnTT definitions that contracts use</td></tr>
+<tr><td><code>proofs/</code></td><td>AnTT proofs, invariants and lemmas</td></tr>
+<tr><td><code>BUILD.bazel</code></td><td>A <code>rattle_library</code> or <code>rattle_binary</code></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel build //learn/course/...                                  # every solution, fully verified
+bazel run //learn/course/m03_contracts/starter:m03_starter.dev    # one exercise, fast recheck
+bazel build //learn/course/m03_contracts/starter:m03_starter      # the same, with a full verdict</code></pre></div>
+<p><b>Each exercise</b> is a starter crate that fails to build. Run its <code>.dev</code> command, which rechecks only what changed, in about a second. Read the first error, fix the starter's files, and run again. An exercise is done when the command prints nothing; for a full verdict, run <code>bazel build</code> on the same label without <code>.dev</code>, as in the last line above.</p>
+<p><b>A goal</b> is a fact the build must prove before it accepts the code. A <b>tactic</b> is the automatic prover that tries to prove it. When it can't, the build prints the goal, what it knew, and often a counterexample: values for which the goal is false. Module 2 shows how to read one. Expect many short runs; a goal is a question, not a failure.</p>
+</div>
+</section>
+<section class="band mod" id="m1">
+<div class="wrap">
+<div class="num">Module 1</div>
+<h2>Your Rust already proves safe</h2>
+<div class="vs"><div><b>In Rust</b><p>A <code>.rs</code> file is ordinary Rust: overflow and bad indices panic, every type can be dropped.</p></div><div><b>In Rattle</b><p>The same file builds in the Rust dialect, and the build proves it memory safe, including the <code>unsafe</code> inside the standard library it calls. No contracts, no proofs from you.</p></div></div>
+<p>Rattle reads a <code>.rs</code> file, or a module with <code>#![dialect(Rust)]</code>, as Rust. It desugars it to plain Rattle, so the borrow checker, the logic and the verified backend treat it like any other code. The proof says the program has no undefined behaviour. It does not say it is correct: it may still panic, loop or print the wrong answer.</p><div class="code"><div class="ch"><span>m01_dialect/src/main.rs</span><button class="cp" type="button">Copy</button></div><pre><code>// Plain Rust. A `.rs` file is in the Rust dialect: overflow and bad indices panic,
+// every type can be dropped, and no contracts are allowed. Rattle still proves it memory safe.
+
+struct Stats {
+    count: usize,
+    total: u64,
+    longest: String,
+}
+
+fn stats(words: &amp;[&amp;str]) -&gt; Stats {
+    let mut s = Stats { count: 0, total: 0, longest: String::new() };
+    for w in words {
+        s.count += 1;
+        s.total += w.len() as u64;
+        if w.len() &gt; s.longest.len() {
+            s.longest = w.to_string();
+        }
+    }
+    s
+}
+
+fn shout(words: &amp;[&amp;str]) -&gt; Vec&lt;String&gt; {
+    words.iter().map(|w| w.to_uppercase()).collect()
+}
+
+fn main() {
+    let text = &quot;ownership borrowing lifetimes traits generics&quot;;
+    let words: Vec&lt;&amp;str&gt; = text.split(&#x27; &#x27;).collect();
+    let s = stats(&amp;words);
+    println!(&quot;{} words, {} letters, longest: {}&quot;, s.count, s.total, s.longest);
+    println!(&quot;{:?}&quot;, shout(&amp;words[..2]));
+    println!(&quot;{}&quot;, words[10]);
+}</code></pre></div><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m01_dialect</code></pre></div><div class="out"><div class="oh">Output</div><pre><code>5 words, 41 letters, longest: ownership
+[&quot;OWNERSHIP&quot;, &quot;BORROWING&quot;]</code></pre></div>
+<div class="ex"><h3>Exercise 1</h3><p class="goal">See the one difference that the rest of the course builds on: the same out-of-bounds index is a crash at run time in Rust, and a build error in Rattle. Then fix the Rattle version.</p><ol><li><b>Rust side.</b> In <code>m01_dialect/src/main.rs</code>, add <code>println!(&quot;{}&quot;, words[10]);</code> at the end of <code>main</code> (there are only 5 words). Run <code>bazel run //learn/course/m01_dialect</code>. It builds, then prints <code>panicked at … index out of bounds</code> and dies with <code>SIGILL</code> (exit code 132). This is Rust&#x27;s behaviour: the check happens at run time, and a panic aborts with no unwinding. Remove the line afterwards.</li><li><b>Rattle side.</b> The starter below has the same index in a <code>.rt</code> file, which is plain Rattle. Run its <code>.dev</code> command: the build refuses it and prints the goal it can&#x27;t prove, <code>10 &lt; (length args.words.now)</code>. Nothing ran; the bug was caught before there was a program.</li><li><b>Fix it.</b> Make <code>tenth</code> return <code>0</code> when there is no tenth element, and run the command again until it prints nothing. The build now proves the index is in bounds, so the executable needs no run-time check.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m01_dialect/starter:m01_starter.dev</code></pre></div><p class="done"><b>Done when</b> the <code>.dev</code> command prints nothing.</p><div class="code"><div class="ch"><span>m01_dialect/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 1. This is a `.rt` file, so it is plain Rattle, not the Rust dialect.
+// The same `words[10]` that compiled in main.rs and crashed at run time is refused here.
+// Make it build: return 0 when there is no tenth element. Keep the signature.
+
+pub fn tenth(words: &amp;[u32]) -&gt; u32 {
+    words[10]
+}</code></pre></div><div class="out"><div class="oh">What the build prints</div><pre><code>error: `tenth` has goals that its tactic doesn&#x27;t prove
+ --&gt; learn/course/m01_dialect/starter/src/lib.rt:5:1
+    goal in_bounds-words, line 6 : 10 &lt; (length args.words.now)</code></pre></div><details><summary>Hints</summary><ul><li>The goal says what must be true at the index: <code>10 &lt; length words</code>. Make the code check exactly that before it indexes.</li><li><code>if words.len() &gt; 10 { .. } else { 0 }</code>. Inside the <code>if</code>, the build knows the condition, and the goal follows from it.</li></ul></details><details><summary>Solution, as verified in <code>learn/course/m01_dialect/</code></summary><div class="code"><div class="ch"><span>m01_dialect/solution/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Checking the length first makes the index provably in bounds, so the build accepts it,
+// and the executable contains no bounds check at all.
+
+pub fn tenth(words: &amp;[u32]) -&gt; u32 {
+    if words.len() &gt; 10 { words[10] } else { 0 }
+}</code></pre></div></details></div>
+</div>
+</section>
+<section class="band mod" id="m2">
+<div class="wrap">
+<div class="num">Module 2</div>
+<h2>Operators are goals, and types are linear</h2>
+<div class="vs"><div><b>In Rust</b><p><code>a + b</code> panics in debug builds and wraps in release. A value is dropped when it goes out of scope.</p></div><div><b>In Rattle</b><p><code>a + b</code> has no run-time check at all: the build must prove it can&#x27;t overflow. Types are linear unless they are <code>Drop</code> or <code>Copy</code>: every value must be used up exactly once, never silently dropped.</p></div></div>
+<p>In plain Rattle (<code>.rt</code> files), <code>+ - * / % &lt;&lt; &gt;&gt;</code>, <code>a[i]</code>, <code>as</code> and float operators each create a goal: a fact the build must prove before it accepts the code. The default tactic proves most of them, if the code makes them true. When it can&#x27;t, the build prints the goal and a counterexample.</p><p><b>Linear types.</b> Rust types are *affine*: a value can be used at most once (a move uses it), and if you never use it, the compiler drops it for you at the end of its scope. Rattle&#x27;s types are *linear* by default: a value must be used <b>exactly</b> once. Letting it go out of scope unused is an error, because nothing would ever release what it holds.</p><ul><li>A value counts as used when you move it somewhere: pass it to a function, return it, store it in another value, or take it apart with a pattern that names every field.</li><li><code>#[derive(Drop)]</code> makes a type behave as in Rust: it may go out of scope and is dropped there. <code>Copy</code> types (like <code>u8</code>) may also be duplicated freely. Generic code that lets a <code>T</code> go out of scope needs <code>T: Drop</code>.</li><li>Reading a field, as <code>r.value</code>, copies the <code>u8</code> but does not use up <code>r</code> itself.</li></ul><div class="code"><div class="ch"><span>Two ways to use up a linear value (both build)</span><button class="cp" type="button">Copy</button></div><pre><code>pub struct Reading {
+    pub value: u8,
+}
+
+// Used up by a pattern that names every field: no `Drop` needed.
+pub fn take_apart(r: Reading) -&gt; u8 {
+    let Reading { value } = r;
+    value
+}
+
+// Used up by passing it on: returning moves it to the caller.
+pub fn pass_on(r: Reading) -&gt; Reading {
+    r
+}</code></pre></div><p>Linearity is useful for values that must not be forgotten: a transaction that must be committed or rolled back, a lock token that must be returned. The type system then guarantees the code handles them.</p><p><b>Reading a counterexample.</b> In <code>at known.args.a = 255</code>, <code>args.a</code> is the parameter <code>a</code>, and <code>known.X = v</code> gives the value of <code>X</code> in the counterexample. Here: the goal fails when <code>a</code> is 255. Every later module prints values this way.</p><p><b></b><code>#[total]</code>.<b> From here on most functions carry </b><code>#[total]</code>: the build proves the function never panics and always returns. Total code does no IO. Without it, a plain Rattle function may still panic or loop forever, but can&#x27;t have undefined behaviour.</p><p><b>The proofs folder.</b> Each crate has a <code>proofs/Lib.antt</code>. Until module 6 it is always this file, and you don&#x27;t edit it. Its last line turns on the default tactic, the automatic prover that tries every goal.</p><div class="code"><div class="ch"><span>m02_obligations/proofs/Lib.antt</span><button class="cp" type="button">Copy</button></div><pre><code>from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre></div>
+<div class="ex"><h3>Exercise 2</h3><p class="goal">Make the crate build without changing the signatures, in two steps.</p><ol><li><b></b><code>discard</code>.<b> The build first stops on </b><code>discard</code>: <code>r</code> goes out of scope unused, and <code>Reading</code> is linear. Either let <code>Reading</code> be dropped, or use <code>r</code> up explicitly; both are shown above.</li><li><b></b><code>average</code>.<b> Then it stops on </b><code>average</code>: <code>a + b</code> can overflow. Rewrite the body so that it still returns the floor of <code>(a + b) / 2</code> and can&#x27;t overflow. Nothing checks the result yet (contracts come in module 3), so test yourself: <code>average(255, 255)</code> should be 255 and <code>average(1, 2)</code> should be 1.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m02_obligations/starter:m02_starter.dev</code></pre></div><p class="done"><b>Done when</b> the <code>.dev</code> command prints nothing, and <code>average</code> still computes the floor of the mean.</p><div class="code"><div class="ch"><span>m02_obligations/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 2: make this crate build. Keep the signatures.
+// 1. `average` must return the floor of (a + b) / 2 without overflowing.
+// 2. `discard` must compile: decide what a `Reading` may do when it goes out of scope.
+
+#[total]
+pub fn average(a: u8, b: u8) -&gt; u8 {
+    (a + b) / 2
+}
+
+pub struct Reading {
+    pub value: u8,
+}
+
+#[total]
+pub fn discard(r: Reading) -&gt; u8 {
+    let v = r.value;
+    v
+}</code></pre></div><div class="out"><div class="oh">What the build prints</div><pre><code>error: a value that can&#x27;t be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+  --&gt; learn/course/m02_obligations/starter/src/lib.rt:15:34
+   |
+15 | pub fn discard(r: Reading) -&gt; u8 {
+   |                                  ^
+
+and, once that is fixed (trimmed):
+
+error: `average` has goals that its tactic doesn&#x27;t prove
+    goal overflow_add-result, line …: (args.a + args.b) &lt; (2 ^ 8)
+      -- The hypotheses hold, and the goal fails, … at `known.args.a` = `255`</code></pre></div><details><summary>Hints</summary><ul><li><code>#[derive(Drop)]</code> on <code>Reading</code> gives it Rust&#x27;s behaviour.</li><li>Avoid the sum: halve each number first, then add back what halving lost (<code>a % 2 + b % 2</code>). Or widen to <code>u16</code>, which can&#x27;t overflow, and convert back: that final <code>as u8</code> is a goal too, and the tactic proves the value fits.</li></ul></details><details><summary>Solution, as verified in <code>learn/course/m02_obligations/</code></summary><p class="note"><code>average</code> and <code>widen_average</code> are the two answers from the hint.</p><div class="code"><div class="ch"><span>m02_obligations/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Plain Rattle, no contracts yet. Every `+`, `/`, `%` and `as` is a goal that the prover
+// must discharge: there are no run-time overflow checks.
+
+#[total]
+pub fn average(a: u8, b: u8) -&gt; u8 {
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}
+
+#[total]
+pub fn widen_average(a: u8, b: u8) -&gt; u8 {
+    ((a as u16 + b as u16) / 2) as u8
+}
+
+// Types are linear unless they are `Drop` or `Copy`.
+#[derive(Drop)]
+pub struct Reading {
+    pub value: u8,
+}
+
+#[total]
+pub fn discard(r: Reading) -&gt; u8 {
+    let v = r.value;
+    v
+}</code></pre></div></details></div>
+</div>
+</section>
+<section class="band mod" id="m3">
+<div class="wrap">
+<div class="num">Module 3</div>
+<h2>A contract says what the function returns</h2>
+<div class="vs"><div><b>In Rust</b><p>A signature gives types. What the function computes lives in doc comments and tests.</p></div><div><b>In Rattle</b><p><code>ensures { .. }</code> states the result as a mathematical fact, checked for every input. Its vocabulary lives in <code>specs/</code>, written in AnTT.</p></div></div>
+<p>Here is a function with a contract. <code>result</code> is the return value, and <code>specs.larger</code> is a definition in this crate&#x27;s <code>specs/Lib.antt</code>:</p><div class="code"><div class="ch"><span>src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>#[total]
+pub fn max(x: u8, y: u8) -&gt; u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x &lt; y { y } else { x }
+}</code></pre></div><div class="code"><div class="ch"><span>m03_contracts/specs/Lib.antt</span><button class="cp" type="button">Copy</button></div><pre><code>from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x
+
+abbrev pub clamp : ℕ → ℕ → ℕ → ℕ
+clamp lo hi x = cond (ltb x lo) lo (cond (ltb hi x) hi x)</code></pre></div><p>The text inside a clause is AnTT: it never runs. Numbers are natural numbers (<code>ℕ</code>). <code>≡</code> is equality, <code>≤</code> and <code>&lt;</code> compare, <code>×</code> is “and”, <code>→</code> is “implies”. Functions apply without parentheses or commas: <code>specs.larger x y</code> is <code>specs::larger(x, y)</code>. In the spec, <code>abbrev pub</code> makes the definition visible to clauses and tactics, and <code>cond (ltb x y) y x</code> is <code>if x &lt; y { y } else { x }</code>.</p><p><code>requires { .. }</code> is the other half: what callers must prove before calling. <code>clamp</code> below requires <code>lo ≤ hi</code>. Note that <code>specs.clamp lo hi x</code> takes its arguments in a different order from <code>clamp(x, lo, hi)</code>: a spec is a separate definition, and clauses must match its order.</p><p><b>Reading a goal.</b> In <code>goal returns, line 15 : ⟦result ≡ specs.clamp lo hi x⟧ where x = args.x, …, result = if-x-lo.value</code>, the part in <code>⟦ ⟧</code> is your clause as written. <code>where</code> says what each name stands for. <code>if-x-lo.value</code> is the value of the <code>if x &lt; lo</code> expression, which is what the function returns.</p>
+<div class="ex"><h3>Exercise 3</h3><p class="goal">Fix the bug in <code>clamp</code> from its counterexample, then give it a second clause.</p><ol><li>Run the command. Read the counterexample&#x27;s values for <code>x</code>, <code>lo</code> and <code>hi</code>, and what the spec and the body each give. Fix the body.</li><li>Add a second clause below the first: <code>ensures in_range { .. }</code>, saying that <code>result</code> lies between <code>lo</code> and <code>hi</code> inclusive. <code>in_range</code> is a name you choose; in the output this goal will be called <code>returns-clause-in_range</code>.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m03_contracts/starter:m03_starter.dev</code></pre></div><p class="done"><b>Done when</b> the <code>.dev</code> command prints nothing with both clauses in place.</p><div class="code"><div class="ch"><span>m03_contracts/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 3: `clamp` has a bug. Read the counterexample that the build prints, then fix the body.
+// Then add a second, named clause: `ensures in_range { .. }` saying that lo ≤ result ≤ hi.
+
+#[total]
+pub fn clamp(x: u8, lo: u8, hi: u8) -&gt; u8
+    requires { lo ≤ hi }
+    ensures { result ≡ specs.clamp lo hi x }
+{
+    if x &lt; lo {
+        lo
+    } else if x &gt;= hi {
+        x
+    } else {
+        x
+    }
+}</code></pre></div><div class="out"><div class="oh">What the build prints</div><pre><code>error: `clamp` has goals that its tactic doesn&#x27;t prove
+ --&gt; learn/course/m03_contracts/starter/src/lib.rt:5:1
+      requires : ⟦lo ≤ hi⟧ where lo = args.lo, hi = args.hi
+      …
+    goal returns, line 15 : ⟦result ≡ specs.clamp lo hi x⟧ where x = args.x, lo = args.lo, hi = args.hi, result = if-x-lo.value
+      -- The hypotheses hold, and the goal fails, … at `Rattle.m03_starter.specs.clamp known.args.lo known.args.hi known.args.x` = `0`, `known.if-x-lo.value` = `2`, `known.args.x` = `2`
+      -- … `known.args.lo` = `0`
+      -- `known.args.hi` = `0`, …</code></pre></div><details><summary>Hints</summary><ul><li>The values are <code>x = 2</code>, <code>lo = 0</code>, <code>hi = 0</code>. The spec says <code>0</code>; the body returned <code>2</code>. Which branch did it take, and what should that branch return?</li><li>“Between, inclusive” is two comparisons joined by <code>×</code>, each in parentheses.</li></ul></details><details><summary>Solution, as verified in <code>learn/course/m03_contracts/</code></summary><div class="code"><div class="ch"><span>m03_contracts/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>#[total]
+pub fn max(x: u8, y: u8) -&gt; u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x &lt; y { y } else { x }
+}
+
+#[total]
+pub fn clamp(x: u8, lo: u8, hi: u8) -&gt; u8
+    requires { lo ≤ hi }
+    ensures { result ≡ specs.clamp lo hi x }
+    ensures in_range { (lo ≤ result) × (result ≤ hi) }
+{
+    if x &lt; lo {
+        lo
+    } else if x &gt; hi {
+        hi
+    } else {
+        x
+    }
+}</code></pre></div></details></div>
+</div>
+</section>
+<section class="band mod" id="m4">
+<div class="wrap">
+<div class="num">Module 4</div>
+<h2><code>requires</code> moves the check to the caller</h2>
+<div class="vs"><div><b>In Rust</b><p><code>xs[i]</code> checks bounds at run time. <code>get_unchecked</code> skips the check and makes you promise, in <code>unsafe</code>.</p></div><div><b>In Rattle</b><p><code>xs[i]</code> is a goal. Put <code>requires { i &lt; length xs.now }</code> on the function, and every caller must prove it at compile time. Nothing is checked at run time.</p></div></div>
+<p>Three new pieces appear in the starter. <code>#![targets(&quot;x86_64-linux&quot;)]</code> says <code>usize</code> is 64 bits, which removes goals that would have to hold on a 32-bit target. For a shared reference, <code>xs.now</code> is the value it points to: here, the slice as a list. In clauses, <code>length l</code> is a list&#x27;s length, and <code>item_at l i</code> is <code>Some</code> of the element at index <code>i</code>, or <code>None</code> past the end; the <code>ghost { .. }</code> line imports <code>item_at</code> for clauses only.</p><p>A caller never sees a callee&#x27;s body, only its contract. So once <code>get</code> has a <code>requires</code>, every caller must prove it from what it knows at the call, for example from an <code>if</code> around the call.</p>
+<div class="ex"><h3>Exercise 4</h3><p class="goal">Give <code>get</code> the precondition it needs, then make <code>first_or</code> meet it.</p><ol><li>Run the command: <code>get</code> fails on the index. Add a <code>requires</code> clause to <code>get</code> so that the index goal follows from it.</li><li>Run again: now <code>first_or</code> fails, because it calls <code>get(xs, 0)</code> without knowing that <code>xs</code> is non-empty. Fix the caller, not <code>get</code>: <code>first_or</code>&#x27;s contract says to return <code>default</code> for an empty slice.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m04_requires/starter:m04_starter.dev</code></pre></div><p class="done"><b>Done when</b> the <code>.dev</code> command prints nothing, and <code>get</code> still has no run-time check.</p><div class="code"><div class="ch"><span>m04_requires/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 4.
+// 1. `get` indexes without a check. Build, read the goal, and add a `requires` so that it proves.
+// 2. Then `first_or` fails, since it can&#x27;t show what `get` requires. Fix the caller, not `get`.
+#![targets(&quot;x86_64-linux&quot;)]
+
+ghost { from native.List use get_elem? as item_at };
+
+#[total]
+pub fn get(xs: &amp;[u32], i: usize) -&gt; u32
+    ensures { item_at xs.now i ≡ Some result }
+{
+    xs[i]
+}
+
+#[total]
+pub fn first_or(xs: &amp;[u32], default: u32) -&gt; u32
+    ensures empty { length xs.now ≡ 0 → result ≡ default }
+    ensures first { 0 &lt; length xs.now → item_at xs.now 0 ≡ Some result }
+{
+    get(xs, 0)
+}</code></pre></div><div class="out"><div class="oh">What the build prints</div><pre><code>error: `get` has goals that its tactic doesn&#x27;t prove
+ --&gt; learn/course/m04_requires/starter/src/lib.rt:9:1
+    goal in_bounds-xs, line 12 : args.i &lt; (length args.xs.now)</code></pre></div><details><summary>Hints</summary><ul><li>The goal is already the fact you need. Write it as a <code>requires</code>, using the parameter names (without the <code>args.</code> prefix).</li><li>In <code>first_or</code>, test <code>xs.len() &gt; 0</code> before calling <code>get</code>.</li></ul></details><details><summary>Solution, as verified in <code>learn/course/m04_requires/</code></summary><div class="code"><div class="ch"><span>m04_requires/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>#![targets(&quot;x86_64-linux&quot;)]
+
+ghost { from native.List use get_elem? as item_at };
+
+/// No bounds check at run time: every caller proves `i` is in bounds.
+#[total]
+pub fn get(xs: &amp;[u32], i: usize) -&gt; u32
+    requires { i &lt; length xs.now }
+    ensures { item_at xs.now i ≡ Some result }
+{
+    xs[i]
+}
+
+/// A caller discharges `get`&#x27;s `requires` with its own `if`.
+#[total]
+pub fn first_or(xs: &amp;[u32], default: u32) -&gt; u32
+    ensures empty { length xs.now ≡ 0 → result ≡ default }
+    ensures first { 0 &lt; length xs.now → item_at xs.now 0 ≡ Some result }
+{
+    if xs.len() &gt; 0 { get(xs, 0) } else { default }
+}</code></pre></div></details></div>
+</div>
+</section>
+<section class="band mod" id="m5">
+<div class="wrap">
+<div class="num">Module 5</div>
+<h2><code>&amp;mut</code> has a before and an after</h2>
+<div class="vs"><div><b>In Rust</b><p><code>&amp;mut T</code> lets you change a value; the type says nothing about how.</p></div><div><b>In Rattle</b><p>In a clause, <code>x.old</code> is the value on entry and <code>x.new</code> the value when the borrow ends. A contract on <code>&amp;mut</code> describes the change.</p></div></div>
+<p>The borrow checker already rules out aliasing, so the logic can treat each <code>&amp;mut</code> as a pair of values, before and after. This is why most safe code proves without any reasoning about memory. Raw pointers are where that stops: they need hand-written proofs (<code>docs/BY_HAND.md</code>).</p>
+<div class="ex"><h3>Exercise 5</h3><p class="goal">Fix <code>swap</code>, then make <code>bump</code> stop at 255 and give it a contract.</p><ol><li><code>swap</code> has a contract and a buggy body. The goal shows which half of the contract fails. Fix the body.</li><li><code>bump</code> overflows at 255. Change it to leave 255 unchanged, then add an <code>ensures</code> that states <code>c.new</code> in terms of <code>c.old</code>.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m05_mut/starter:m05_starter.dev</code></pre></div><p class="done"><b>Done when</b> the <code>.dev</code> command prints nothing, and <code>bump</code> has an <code>ensures</code>.</p><div class="code"><div class="ch"><span>m05_mut/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 5.
+// 1. `swap` has the classic bug. Read the counterexample, then fix the body.
+// 2. `bump` overflows at 255. Make it stop at 255, and write its `ensures` with `.old` and `.new`
+//    (clauses have a built-in `min`, applied as `min x y`).
+
+#[total]
+pub fn swap(a: &amp;mut u32, b: &amp;mut u32)
+    ensures { (a.new ≡ b.old) × (b.new ≡ a.old) }
+{
+    *a = *b;
+    *b = *a;
+}
+
+#[total]
+pub fn bump(c: &amp;mut u8) {
+    *c += 1;
+}</code></pre></div><div class="out"><div class="oh">What the build prints</div><pre><code>error: `swap` has goals that its tactic doesn&#x27;t prove
+ --&gt; learn/course/m05_mut/starter/src/lib.rt:7:1
+    goal returns, line 11 : ⟦(a.new ≡ b.old) × (b.new ≡ a.old)⟧ where a = args.a, b = args.b
+error: `bump` has goals that its tactic doesn&#x27;t prove
+  --&gt; learn/course/m05_mut/starter/src/lib.rt:15:1
+    goal overflow_add-c, line 16 : (args.c.old + 1) &lt; (2 ^ 8)</code></pre></div><details><summary>Hints</summary><ul><li>After <code>*a = *b;</code> the old value of <code>a</code> is gone, so <code>*b = *a;</code> copies <code>b</code> back. Keep <code>a</code>&#x27;s value in a local first.</li><li>Guard the increment with an <code>if</code>. Clauses have a built-in <code>min</code>, applied as <code>min x y</code>: <code>c.new</code> is the smaller of <code>c.old + 1</code> and 255.</li></ul></details><details><summary>Solution, as verified in <code>learn/course/m05_mut/</code></summary><div class="code"><div class="ch"><span>m05_mut/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>/// For a `&amp;mut`, `x.old` is the value on entry and `x.new` the value when the borrow ends.
+#[total]
+pub fn swap(a: &amp;mut u32, b: &amp;mut u32)
+    ensures { (a.new ≡ b.old) × (b.new ≡ a.old) }
+{
+    let t = *a;
+    *a = *b;
+    *b = t;
+}
+
+/// Adds one, but stops at 255 instead of overflowing.
+#[total]
+pub fn bump(c: &amp;mut u8)
+    ensures { c.new ≡ min (c.old + 1) 255 }
+{
+    if *c &lt; 255 {
+        *c += 1;
+    }
+}</code></pre></div></details></div>
+</div>
+</section>
+<section class="band mod" id="m6">
+<div class="wrap">
+<div class="num">Module 6</div>
+<h2>Every loop states what it keeps true</h2>
+<div class="vs"><div><b>In Rust</b><p>A loop is correct if the tests say so.</p></div><div><b>In Rattle</b><p>Each loop gets an invariant: a fact true at the start of every round. In a <code>#[total]</code> function, a <code>while</code> or <code>loop</code> also needs a measure, a number that shrinks every round, so the loop provably ends. A <code>for</code> over a slice doesn&#x27;t. Both go in <code>proofs/Invariants.antt</code>; the code doesn&#x27;t change.</p></div></div>
+<p>This is the first module where you write proofs. The code and its contracts are in <code>src/lib.rt</code>; the spec they use is in <code>specs/Lib.antt</code>. In the spec, a function is defined by cases on the list: <code>[]</code> is the empty list, and <code>x ∷ rest</code> is a list whose first element is <code>x</code> (Rust&#x27;s <code>[x, rest @ ..]</code>). <code>eqb x key</code> is <code>x == key</code>.</p><div class="code"><div class="ch"><span>m06_loops/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 6. The code and contracts are right; the proofs are not.
+// 1. `count_equal`: its invariant forgets something, so `count += 1` may overflow. Add a bound.
+// 2. `find`: give the loop a measure, `loop-i-measure`, that decreases each round.
+// 3. Then answer the goal that is left for `ensures miss` in proofs/Lib.antt.
+#![targets(&quot;x86_64-linux&quot;)]
+
+ghost { from native.List use get_elem? as item_at };
+
+/// A `for` loop over a slice: needs an invariant, no measure.
+#[total]
+pub fn count_equal(xs: &amp;[u32], key: u32) -&gt; usize
+    ensures { result ≡ specs.occurrences key xs.now }
+{
+    let mut count = 0;
+    for &amp;x in xs {
+        if x == key {
+            count += 1;
+        }
+    }
+    count
+}
+
+/// A `while` loop: needs an invariant and a measure that decreases.
+#[total]
+pub fn find(xs: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;
+    ensures hit { (i : ℕ) → result ≡ Some i → item_at xs.now i ≡ Some key }
+    ensures miss { result ≡ None → (i : ℕ) → item_at xs.now i ≢ Some key }
+{
+    let mut i = 0;
+    while i &lt; xs.len() {
+        if xs[i] == key {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}</code></pre></div><div class="code"><div class="ch"><span>m06_loops/specs/Lib.antt</span><button class="cp" type="button">Copy</button></div><pre><code>from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&amp;&amp;◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌&lt;◌, ◌&lt;ℤ◌, ◌&gt;◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use
+    at_back, at_bound, at_front, at_set, at_set_other, at_set_same, at_take, drop_next, has_some,
+    swap_permutes, take_next
+from native.List use
+    elements, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.List use Perm, append-nil, append_assoc, map, reverse
+use std.List.Perm
+from std.Path use ap, subst, sym, ◌∙◌
+
+abbrev pub occurrences : ℕ → List ℕ → ℕ
+occurrences _ [] = 0
+occurrences key (x ∷ rest) = cond (eqb x key) 1 0 + occurrences key rest</code></pre></div><p><b>The invariants file.</b> Read the starter&#x27;s <code>proofs/Invariants.antt</code> below with this key:</p><ul><li>The header and the import block are boilerplate: copy them as they are.</li><li><code>abbrev pub count_equal {𝓁} : count_equal-given {𝓁, _}</code> declares the invariants for the function <code>count_equal</code>. Its type, <code>count_equal-given</code>, is generated by the build. <code>{𝓁}</code> is boilerplate too.</li><li><code>record { loop-x = ..; }</code> has one field per loop. A loop is named after its <code>for</code> variable, or the first variable in its condition: <code>loop-x</code>, <code>loop-i</code>. A <code>while</code> loop&#x27;s measure is a second field, <code>loop-i-measure</code>.</li><li><code>λ now. P</code> is a closure: <code>now</code> is the loop&#x27;s state at the start of a round, and <code>P</code> is the fact. <code>now.count</code> is the variable <code>count</code>. <code>now.x-iterator</code> is the list the <code>for</code> has left. A <code>&amp;</code> parameter is <code>now.xs.now</code> in an invariant, but <code>now.xs</code> in a measure.</li><li><code>(j : ℕ) → P</code> means “for every natural number <code>j</code>, <code>P</code>”. <code>≢</code> is “not equal”.</li><li>The loop keeps only what the invariant says. Any fact the code after the loop needs, or the body needs to avoid overflow, must be in it.</li></ul><div class="code"><div class="ch"><span>m06_loops/starter/proofs/Invariants.antt</span><button class="cp" type="button">Copy</button></div><pre><code>from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.m06_starter.crate.given use count_equal-given, find-given
+from Rattle.m06_starter.specs use occurrences
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&amp;&amp;◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌&lt;◌, ◌&lt;ℤ◌, ◌&gt;◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use
+    at_back, at_bound, at_front, at_set, at_set_other, at_set_same, at_take, drop_next, has_some,
+    swap_permutes, take_next
+from native.List use
+    elements, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.List use Perm, append-nil, append_assoc, map, reverse
+use std.List.Perm
+from std.Path use ap, subst, sym, ◌∙◌
+
+abbrev pub count_equal {𝓁} : count_equal-given {𝓁, _}
+count_equal = record {
+  loop-x = λ now.
+    now.count + occurrences now.key now.x-iterator ≡ occurrences now.key now.xs.now;
+}
+
+abbrev pub find {𝓁} : find-given {𝓁, _}
+find = record {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.xs.now j ≢ Some now.key;
+}</code></pre></div>
+<div class="ex"><h3>Exercise 6</h3><p class="goal">The code and contracts are right; fix the proofs. There are three steps, and each error appears once the previous one is fixed.</p><ol><li><b></b><code>count_equal</code><b> (in </b><code>proofs/Invariants.antt</code>): the invariant says nothing that bounds <code>count</code>, so <code>count += 1</code> might overflow. Add a second fact to <code>loop-x</code>, joined with <code>×</code>, that bounds <code>now.count</code>.</li><li><b></b><code>find</code><b> (same file): add the missing field </b><code>loop-i-measure</code>: a number that decreases every round and can&#x27;t go below zero.</li><li><b></b><code>ensures miss</code><b> (in </b><code>proofs/Lib.antt</code>, shown below): one goal is left that the default tactic can&#x27;t prove alone. The output prints the declaration to paste. Write its proof there: see hint 3.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m06_loops/starter:m06_starter.dev</code></pre></div><p class="done"><b>Done when</b> the <code>.dev</code> command prints nothing.</p><div class="code"><div class="ch"><span>m06_loops/starter/proofs/Lib.antt</span><button class="cp" type="button">Copy</button></div><pre><code>from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&amp;&amp;◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌&lt;◌, ◌&lt;ℤ◌, ◌&gt;◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use
+    at_back, at_bound, at_front, at_set, at_set_other, at_set_same, at_take, drop_next, has_some,
+    swap_permutes, take_next
+from native.List use
+    elements, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.List use Perm, append-nil, append_assoc, map, reverse
+use std.List.Perm
+from std.Path use ap, subst, sym, ◌∙◌
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc)</code></pre></div><div class="out"><div class="oh">What the build prints</div><pre><code>error: missing field(s) of `find-given`: loop-i-measure
+  --&gt; learn/course/m06_loops/starter/proofs/Invariants.antt:27:8
+error: `count_equal` has goals that its tactic doesn&#x27;t prove
+  --&gt; learn/course/m06_loops/starter/src/lib.rt:11:1
+    goal overflow_add-count, line 17 : (loop-x.count + 1) &lt; (address_space target)
+
+and, once both are fixed:
+
+error: `find` has goals that its tactic doesn&#x27;t prove
+    goal returns-clause-miss, line 36 : ⟦result ≡ None → (i : ℕ) → item_at xs.now i ≢ Some key⟧ …
+    otherwise answer each goal in proofs/, like this:
+      pub find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}</code></pre></div><details><summary>Hints</summary><ul><li><code>address_space target</code> is the size of the address space, <code>usize::MAX + 1</code> on x86-64. <code>count</code> grows by at most one per element, so <code>now.count + length now.x-iterator ≤ length now.xs.now</code> bounds it.</li><li>Distance to the end: <code>loop-i-measure = λ now. length now.xs - now.i;</code> (in a measure, <code>now.xs</code> has no <code>.now</code>).</li><li>Goal types live in a generated module named after your crate: <code>Rattle.&lt;crate&gt;.crate.needs</code>, where <code>&lt;crate&gt;</code> is the Bazel target name, here <code>m06_starter</code>. Add <code>from Rattle.m06_starter.crate.needs use find-returns-clause-miss-goal</code> to the imports. Then write <code>pub find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}</code> and its proof, <code>find-returns-clause-miss known _ i found = grind (elements, known.loop-i.invariant i)</code>. The proof is a function: <code>known</code> holds the facts at that point, <code>i</code> is the index from the clause, and <code>grind</code> searches for a proof using the facts you hand it. The default tactic can&#x27;t guess which index to use the invariant at, so you pass <code>known.loop-i.invariant i</code> yourself.</li></ul></details><details><summary>Solution, as verified in <code>learn/course/m06_loops/</code></summary><p class="note">The solution crate is named <code>m06_loops</code>, so its import reads <code>Rattle.m06_loops.crate.needs</code>. In the starter, use <code>m06_starter</code>.</p><div class="code"><div class="ch"><span>m06_loops/proofs/Invariants.antt</span><button class="cp" type="button">Copy</button></div><pre><code>from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.m06_loops.crate.given use count_equal-given, find-given
+from Rattle.m06_loops.specs use occurrences
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&amp;&amp;◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌&lt;◌, ◌&lt;ℤ◌, ◌&gt;◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use
+    at_back, at_bound, at_front, at_set, at_set_other, at_set_same, at_take, drop_next, has_some,
+    swap_permutes, take_next
+from native.List use
+    elements, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.List use Perm, append-nil, append_assoc, map, reverse
+use std.List.Perm
+from std.Path use ap, subst, sym, ◌∙◌
+
+abbrev pub count_equal {𝓁} : count_equal-given {𝓁, _}
+count_equal = record {
+  loop-x = λ now.
+    (now.count + occurrences now.key now.x-iterator ≡ occurrences now.key now.xs.now)
+    × (now.count + length now.x-iterator ≤ length now.xs.now);
+}
+
+abbrev pub find {𝓁} : find-given {𝓁, _}
+find = record {
+  loop-i = λ now. (j : ℕ) → j &lt; now.i → get_elem? now.xs.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.xs - now.i;
+}</code></pre></div><div class="code"><div class="ch"><span>m06_loops/proofs/Lib.antt</span><button class="cp" type="button">Copy</button></div><pre><code>from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.m06_loops.crate.needs use find-returns-clause-miss-goal
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&amp;&amp;◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌&lt;◌, ◌&lt;ℤ◌, ◌&gt;◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use
+    at_back, at_bound, at_front, at_set, at_set_other, at_set_same, at_take, drop_next, has_some,
+    swap_permutes, take_next
+from native.List use
+    elements, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.List use Perm, append-nil, append_assoc, map, reverse
+use std.List.Perm
+from std.Path use ap, subst, sym, ◌∙◌
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc)
+
+pub find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
+find-returns-clause-miss known _ i found = grind (elements, known.loop-i.invariant i)</code></pre></div></details></div>
+</div>
+</section>
+<section class="band mod" id="m7">
+<div class="wrap">
+<div class="num">Module 7</div>
+<h2>Tactics don&#x27;t do induction; you write the lemma</h2>
+<div class="vs"><div><b>In Rust</b><p>You call a library function and trust its docs.</p></div><div><b>In Rattle</b><p>You call module 6&#x27;s <code>count_equal</code> and get exactly its <code>ensures</code>, never its body. When the goal is a fact about a recursive spec, you prove that fact once, by induction, and hand it to the tactic.</p></div></div>
+<p>This crate depends on the module 6 solution crate (<code>//learn/course/m06_loops</code>, not your starter) and calls <code>count_equal</code> twice. Its contract talks about <code>occurrences key (a ++ b)</code>, where <code>++</code> joins two lists. The tactic knows each call&#x27;s result, but connecting them needs a fact about <code>occurrences</code> over <code>++</code>. That fact holds for every list, so it needs induction, which tactics don&#x27;t do.</p><p><b>A lemma</b> is a named, proved fact. Its type is the statement; its definition is the proof. Proving by induction on a list means one clause per shape of the list: the empty list, and <code>x ∷ xs</code> with a recursive call on the shorter <code>xs</code>. That recursive call is the induction hypothesis. Here is a complete one, verified in the solution crate:</p><div class="code"><div class="ch"><span>proofs/Lib.antt</span><button class="cp" type="button">Copy</button></div><pre><code>-- A worked example, not used by the tactic: the length of `xs ++ ys`.
+-- The statement is a type: &quot;for all lists xs and ys, length (xs ++ ys) equals length xs + length ys&quot;.
+-- One clause per shape of xs. In the second, the recursive call is the induction hypothesis.
+pub length-append : (xs ys : List ℕ) → length (xs ++ ys) ≡ length xs + length ys
+length-append [] ys = grind
+length-append (x ∷ xs) ys = grind (length-append xs ys)</code></pre></div><p><b>A rule set</b> is the list of facts the default tactic may use: <code>pub ruleset default_tactic = (auto, ..)</code>, where <code>auto</code> is the standard one. Adding a lemma to it lets the tactic use it on every goal.</p>
+<div class="ex"><h3>Exercise 7</h3><p class="goal">State and prove the two lemmas that the two goals need, and add both to the rule set.</p><ol><li><b></b><code>returns</code><b> needs a fact relating </b><code>occurrences key (xs ++ ys)</code> to <code>occurrences key xs</code> and <code>occurrences key ys</code>. State it as a lemma in <code>proofs/Lib.antt</code>, prove it like <code>length-append</code>, and add it to the rule set.</li><li><b></b><code>overflow_add-result</code><b> needs to know that each count is small. State a lemma bounding </b><code>occurrences key xs</code> by <code>length xs</code>, prove it the same way, and add it too.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m07_lemmas/starter:m07_starter.dev</code></pre></div><p class="done"><b>Done when</b> the <code>.dev</code> command prints nothing.</p><div class="code"><div class="ch"><span>m07_lemmas/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 7. The code and contract are right, but the tactic does no induction.
+// Read the two open goals. For each, state the fact about `occurrences` that it needs as a lemma
+// in proofs/Lib.antt, prove it by cases on the list, and add it to the rule set.
+#![targets(&quot;x86_64-linux&quot;)]
+
+use m06_loops::count_equal;
+
+/// Uses module 6&#x27;s verified `count_equal` twice. Callers see only its contract, never its body.
+#[total]
+pub fn count_in_both(a: &amp;[u32], b: &amp;[u32], key: u32) -&gt; usize
+    ensures { result ≡ specs.occurrences key (a.now ++ b.now) }
+{
+    count_equal(a, key) + count_equal(b, key)
+}</code></pre></div><div class="code"><div class="ch"><span>m07_lemmas/starter/proofs/Lib.antt</span><button class="cp" type="button">Copy</button></div><pre><code>from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.m07_starter.specs use occurrences
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&amp;&amp;◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌&lt;◌, ◌&lt;ℤ◌, ◌&gt;◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use
+    at_back, at_bound, at_front, at_set, at_set_other, at_set_same, at_take, drop_next, has_some,
+    swap_permutes, take_next
+from native.List use
+    elements, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.List use Perm, append-nil, append_assoc, map, reverse
+use std.List.Perm
+from std.Path use ap, subst, sym, ◌∙◌
+
+pub ruleset default_tactic = (auto)</code></pre></div><div class="out"><div class="oh">What the build prints</div><pre><code>error: `count_in_both` has goals that its tactic doesn&#x27;t prove
+  --&gt; learn/course/m07_lemmas/starter/src/lib.rt:10:1
+    goal overflow_add-result, line 13 : (count_equal.result + count_equal-2.result) &lt; (address_space target)
+    goal returns, line 13 : ⟦result ≡ specs.occurrences key (a.now ++ b.now)⟧ where a = args.a, b = args.b, key = args.key, result = count_equal.result + count_equal-2.result</code></pre></div><details><summary>Hints</summary><ul><li>The first statement: <code>(key : ℕ) (xs ys : List ℕ) → occurrences key (xs ++ ys) ≡ occurrences key xs + occurrences key ys</code>.</li><li>The second uses <code>≤</code> in place of <code>≡</code>. With it, the tactic can bound each count by its slice&#x27;s length, which it already knows is far below <code>usize::MAX</code>.</li><li>Both proofs have the same two clauses as <code>length-append</code>, with <code>key</code> as an extra first argument: <code>lemma _ [] .. = grind</code>, and <code>lemma key (x ∷ xs) .. = grind (lemma key xs ..)</code>, where <code>..</code> stands for the remaining arguments, if any.</li></ul></details><details><summary>Solution, as verified in <code>learn/course/m07_lemmas/</code></summary><div class="code"><div class="ch"><span>m07_lemmas/proofs/Lib.antt</span><button class="cp" type="button">Copy</button></div><pre><code>from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.m07_lemmas.specs use occurrences
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&amp;&amp;◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌&lt;◌, ◌&lt;ℤ◌, ◌&gt;◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use
+    at_back, at_bound, at_front, at_set, at_set_other, at_set_same, at_take, drop_next, has_some,
+    swap_permutes, take_next
+from native.List use
+    elements, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.List use Perm, append-nil, append_assoc, map, reverse
+use std.List.Perm
+from std.Path use ap, subst, sym, ◌∙◌
+
+-- Tactics do no induction. A fact about a recursive spec is a lemma, proved by cases on the
+-- list and a recursive call for the smaller one. Adding it to the rule set lets every goal use it.
+
+-- A worked example, not used by the tactic: the length of `xs ++ ys`.
+-- The statement is a type: &quot;for all lists xs and ys, length (xs ++ ys) equals length xs + length ys&quot;.
+-- One clause per shape of xs. In the second, the recursive call is the induction hypothesis.
+pub length-append : (xs ys : List ℕ) → length (xs ++ ys) ≡ length xs + length ys
+length-append [] ys = grind
+length-append (x ∷ xs) ys = grind (length-append xs ys)
+
+-- Counting over `xs ++ ys` is counting over each.
+pub occurrences-append : (key : ℕ) (xs ys : List ℕ)
+    → occurrences key (xs ++ ys) ≡ occurrences key xs + occurrences key ys
+occurrences-append _ [] _ = grind
+occurrences-append key (x ∷ xs) ys = grind (occurrences-append key xs ys)
+
+-- A count is at most the length, which is what rules out overflow in `+`.
+pub occurrences-bound : (key : ℕ) (xs : List ℕ) → occurrences key xs ≤ length xs
+occurrences-bound _ [] = grind
+occurrences-bound key (x ∷ xs) = grind (occurrences-bound key xs)
+
+pub ruleset default_tactic = (auto, occurrences-append, occurrences-bound)</code></pre></div></details></div>
+</div>
+</section>
+<section class="band mod" id="m8">
+<div class="wrap">
+<div class="num">Module 8</div>
+<h2>A contract can verify and mean nothing</h2>
+<div class="vs"><div><b>In Rust</b><p>A test that asserts too little passes and proves little.</p></div><div><b>In Rattle</b><p>The same is true of a contract, and the build gives no warning. Proofs can&#x27;t cheat, so the contracts and specs are what a person has to review.</p></div></div>
+<p>This is the most important module. The starter <b>builds</b>, and every function in it is wrong. The traps are real and documented in <code>docs/THREAT_MODEL_DETAILS.md</code>.</p><p>One new piece of syntax: <code>elim x [ pattern ↦ P | pattern ↦ Q ]</code> is <code>match</code> inside a clause. In clauses, your crate&#x27;s own constants are under <code>types.</code>, as in <code>types.LIMIT</code>.</p><ul><li><b>A constant in a pattern binds a variable.</b> In Rust, <code>Some(LIMIT)</code> in a pattern compares against the constant. In a clause, <code>Some LIMIT</code> binds a new variable named <code>LIMIT</code> and matches any <code>Some</code>.</li><li><b></b><code>-</code> stops at 0.<b> Clause numbers are natural numbers, so </b><code>a - b</code> is 0 whenever <code>b &gt; a</code>.</li><li><b>A clause can be true of every result.</b> <code>result ≤ 255</code> holds for any <code>u8</code>, so it says nothing.</li></ul><p>The habit that catches all three: after a contract proves, break the body on purpose and check that the build refuses it.</p>
+<div class="ex"><h3>Exercise 8</h3><p class="goal">For each function, make the contract say what its doc comment says. Then fix the body.</p><ol><li>Pick a function. Read its doc comment and find which trap its contract falls into.</li><li>Rewrite the contract, and run the command. It must now <b>fail</b> on the buggy body, with a counterexample. If it still passes, the contract is still too weak.</li><li>Only then fix the body, and run the command until it prints nothing.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m08_pitfalls/starter:m08_starter.dev</code></pre></div><p class="done"><b>Done when</b> each contract says what its doc comment says, the build failed on each buggy body, and it passes with the fixed ones.</p><div class="code"><div class="ch"><span>m08_pitfalls/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 8. This crate verifies, and every function in it is wrong.
+// For each one: find why its contract lets the bug through, write a contract that says what the
+// doc comment says, check that the build now FAILS, and only then fix the body.
+
+const LIMIT: u8 = 10;
+
+/// `Some(LIMIT)` when `x` is at least `LIMIT`, otherwise `None`.
+#[total]
+pub fn cap(x: u8) -&gt; Option&lt;u8&gt;
+    ensures { elim result [ Some LIMIT ↦ 10 ≤ x | None ↦ x &lt; 10 ] }
+{
+    if x &gt;= LIMIT { Some(x) } else { None }
+}
+
+/// The distance between two numbers, |a - b|.
+#[total]
+pub fn distance(a: u8, b: u8) -&gt; u8
+    ensures { result ≡ a - b }
+{
+    if a &gt; b { a - b } else { 0 }
+}
+
+/// Half of `x`, rounded up.
+#[total]
+pub fn half_up(x: u8) -&gt; u8
+    ensures { result ≤ 255 }
+{
+    x / 2
+}</code></pre></div><div class="out"><div class="oh">What the build prints: nothing wrong, at first</div><pre><code>INFO: Build completed successfully
+
+and, with contracts that say what the doc comments say (trimmed):
+
+error: `cap` has goals that its tactic doesn&#x27;t prove
+      -- … at `known.args.x` = `11`, `known.if-x-ge10.value` = `std.Option.some 11`
+error: `distance` has goals that its tactic doesn&#x27;t prove
+error: `half_up` has goals that its tactic doesn&#x27;t prove</code></pre></div><details><summary>Hints</summary><ul><li><code>cap</code>: bind a variable and compare it: <code>Some v ↦ (v ≡ types.LIMIT) × ..</code>.</li><li><code>distance</code>: <code>max a b - min a b</code> never goes below zero.</li><li><code>half_up</code>: state the value: <code>result ≡ (x + 1) / 2</code>.</li></ul></details><details><summary>Solution, as verified in <code>learn/course/m08_pitfalls/</code></summary><div class="code"><div class="ch"><span>m08_pitfalls/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// The solution: contracts that pin down the result, and bodies that meet them.
+
+const LIMIT: u8 = 10;
+
+/// `Some(LIMIT)` when `x` is at least `LIMIT`, otherwise `None`.
+#[total]
+pub fn cap(x: u8) -&gt; Option&lt;u8&gt;
+    ensures { elim result [ Some v ↦ (v ≡ types.LIMIT) × (10 ≤ x) | None ↦ x &lt; 10 ] }
+{
+    if x &gt;= LIMIT { Some(LIMIT) } else { None }
+}
+
+/// The distance between two numbers, |a - b|.
+#[total]
+pub fn distance(a: u8, b: u8) -&gt; u8
+    ensures { result ≡ max a b - min a b }
+{
+    if a &gt; b { a - b } else { b - a }
+}
+
+/// Half of `x`, rounded up.
+#[total]
+pub fn half_up(x: u8) -&gt; u8
+    ensures { result ≡ (x + 1) / 2 }
+{
+    x / 2 + x % 2
+}</code></pre></div></details></div>
+</div>
+</section>
+<section class="band mod" id="m9">
+<div class="wrap">
+<div class="num">Module 9</div>
+<h2>Types can carry invariants</h2>
+<div class="vs"><div><b>In Rust</b><p>A private field and careful methods keep a type valid, by convention.</p></div><div><b>In Rattle</b><p>A <code>ghost</code> field states the invariant. Every method that changes the value must prove it again, and every method can assume it. A <code>Model</code> says what the type means in contracts.</p></div></div>
+<p><code>ghost even: { n % 2 ≡ 0 }</code> exists only in proofs: it is the fact that every <code>Even</code> satisfies. <code>impl Model for Even</code> says what contracts see. <code>ghost Value = { ℕ };</code> says an <code>Even</code> is seen as a natural number, and <code>ghost Even = { λ n. n };</code> says how to compute that number from the struct&#x27;s fields (<code>λ n. n</code> is the closure <code>|n| n</code>). That is why <code>new</code> can say <code>result ≡ 0</code>, and why <code>self.old</code> and <code>self.new</code> are numbers.</p><p>In errors, <code>fields_of-self.n</code> is the struct&#x27;s raw field <code>n</code>, as opposed to its model.</p>
+<div class="ex"><h3>Exercise 9</h3><p class="goal">Replace <code>bump</code>, which breaks the invariant, with an <code>add_two</code> that keeps it. Then strengthen <code>get</code>&#x27;s contract.</p><ol><li>Run the command and read why <code>bump</code> can&#x27;t be proved: no contract can fix it, because <code>0 + 1</code> is odd. The API has to change.</li><li>Replace <code>bump</code> with <code>pub fn add_two(&amp;mut self)</code>. Give it <code>bump</code>&#x27;s two clauses with 2 in place of 1. Module 10 calls it with exactly that contract.</li><li>Add the clause <code>ensures even { result % 2 ≡ 0 }</code> to <code>get</code>. (<code>even</code> is only the clause&#x27;s label.) Then ask yourself why it proves with no work from you.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m09_types/starter:m09_starter.dev</code></pre></div><p class="done"><b>Done when</b> the <code>.dev</code> command prints nothing, with <code>add_two</code> in place of <code>bump</code> and the new clause on <code>get</code>.</p><div class="code"><div class="ch"><span>m09_types/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 9.
+// 1. `bump` breaks the type&#x27;s invariant. Read the error, then replace it with an `add_two`
+//    that keeps the invariant. It needs a `requires`, so that it can&#x27;t overflow.
+// 2. Add `ensures even { result % 2 ≡ 0 }` to `get`. Why does that prove with no extra work?
+use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}
+
+impl Even {
+    #[total]
+    pub fn new() -&gt; Even
+        ensures { result ≡ 0 }
+    {
+        Even { n: 0 }
+    }
+
+    #[total]
+    pub fn get(&amp;self) -&gt; u8
+        ensures { result ≡ self.now }
+    {
+        self.n
+    }
+
+    #[total]
+    pub fn bump(&amp;mut self)
+        requires { self.old + 1 &lt; 256 }
+        ensures { self.new ≡ self.old + 1 }
+    {
+        self.n += 1;
+    }
+}</code></pre></div><div class="out"><div class="oh">What the build prints</div><pre><code>error: `impl-Even-bump` has goals that its tactic doesn&#x27;t prove
+  --&gt; learn/course/m09_types/starter/src/lib.rt:34:5
+    goal invariant_of-self, line 38 : Even-invariant-Even-as-written (fields_of-self.n + 1)
+      -- at `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.fields_of-self.n 1) 2` = `1`, `known.fields_of-self.n` = `0`</code></pre></div><details><summary>Hints</summary><ul><li><code>add_two</code> needs <code>requires { self.old + 2 &lt; 256 }</code> so that <code>self.n += 2</code> can&#x27;t overflow, and <code>ensures { self.new ≡ self.old + 2 }</code>.</li><li>Why <code>ensures even</code> is free: a method that takes <code>&amp;self</code> may assume the invariant of its <code>self</code>.</li></ul></details><details><summary>Solution, as verified in <code>learn/course/m09_types/</code></summary><div class="code"><div class="ch"><span>m09_types/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>use std::marker::Model;
+
+/// An even number below 256. The ghost field is the invariant: it exists only in proofs.
+#[derive(Drop)]
+pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+/// Contracts see an `Even` as a plain natural number.
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}
+
+impl Even {
+    #[total]
+    pub fn new() -&gt; Even
+        ensures { result ≡ 0 }
+    {
+        Even { n: 0 }
+    }
+
+    #[total]
+    pub fn get(&amp;self) -&gt; u8
+        ensures { result ≡ self.now }
+        ensures even { result % 2 ≡ 0 }
+    {
+        self.n
+    }
+
+    /// Adding two keeps the invariant. Adding one could not.
+    #[total]
+    pub fn add_two(&amp;mut self)
+        requires { self.old + 2 &lt; 256 }
+        ensures { self.new ≡ self.old + 2 }
+    {
+        self.n += 2;
+    }
+}</code></pre></div></details></div>
+</div>
+</section>
+<section class="band mod" id="m10">
+<div class="wrap">
+<div class="num">Module 10</div>
+<h2>Capstone: plain Rust on top, proved code below</h2>
+<div class="vs"><div><b>In Rust</b><p>A binary calls libraries and trusts them.</p></div><div><b>In Rattle</b><p>A Rust-dialect <code>main</code> does the IO and calls the solution crates of modules 6, 7 and 9. Their contracts still apply: a call into one creates goals even from a <code>.rs</code> file.</p></div></div>
+<div class="code"><div class="ch"><span>m10_capstone/BUILD.bazel</span><button class="cp" type="button">Copy</button></div><pre><code>load(&quot;//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
+
+rattle_binary(
+    name = &quot;m10_capstone&quot;,
+    deps = [
+        &quot;//library/std&quot;,
+        &quot;//learn/course/m06_loops&quot;,
+        &quot;//learn/course/m07_lemmas&quot;,
+        &quot;//learn/course/m09_types&quot;,
+    ],
+)</code></pre></div><div class="code"><div class="ch"><span>m10_capstone/src/main.rs</span><button class="cp" type="button">Copy</button></div><pre><code>// The capstone: an ordinary Rust `main`, in the dialect, that does the IO and calls crates
+// whose functions are verified. The dialect is proved safe; the library calls are proved correct.
+
+use m06_loops::{count_equal, find};
+use m07_lemmas::count_in_both;
+use m09_types::Even;
+
+fn main() {
+    let morning = [3u32, 7, 3, 9, 3];
+    let evening = [7u32, 3, 1];
+
+    println!(&quot;3 appears {} times in the morning&quot;, count_equal(&amp;morning, 3));
+    println!(&quot;3 appears {} times all day&quot;, count_in_both(&amp;morning, &amp;evening, 3));
+
+    match find(&amp;morning, 9) {
+        Some(i) =&gt; println!(&quot;first 9 is at index {}&quot;, i),
+        None =&gt; println!(&quot;no 9&quot;),
+    }
+
+    let mut e = Even::new();
+    e.add_two();
+    e.add_two();
+    println!(&quot;even number: {}&quot;, e.get());
+}</code></pre></div><p>The first build of this crate failed. <code>add_two</code> has a <code>requires</code>, and <code>main</code> had to show it:</p><div class="out"><div class="oh">What the build prints</div><pre><code>error: `main` has goals that proofs/ doesn&#x27;t answer
+ --&gt; learn/course/m10_capstone/src/main.rs:8:1
+    goal add_two-requires, line 21 : ⟦self.old + 2 &lt; 256⟧ where self = { old = new-e.result; new = borrow-add_two.new; }
+    goal add_two-2-requires, line 22 : ⟦self.old + 2 &lt; 256⟧ where self = { old = borrow-add_two.new; new = borrow-add_two-2.new; }</code></pre></div><p>A <code>proofs/Lib.antt</code> with the default tactic settles them, since <code>Even::new</code> ensures 0 and each <code>add_two</code> ensures +2:</p><div class="code"><div class="ch"><span>m10_capstone/proofs/Lib.antt</span><button class="cp" type="button">Copy</button></div><pre><code>from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+-- Even a Rust-dialect `main` must show what the verified functions it calls require.
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre></div><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m10_capstone</code></pre></div><div class="out"><div class="oh">Output</div><pre><code>3 appears 3 times in the morning
+3 appears 4 times all day
+first 9 is at index 3
+even number: 4</code></pre></div>
+<div class="ex"><h3>Exercise 10</h3><p class="goal">Three independent extensions. Each is done when <code>bazel run //learn/course/m10_capstone</code> builds and runs.</p><ol><li><b>Too many calls.</b> Call <code>e.add_two()</code> 200 times in a <code>for</code> loop. The build refuses it. Explain why no proof could ever make it pass. (Hint: what is <code>2 × 200</code>?)</li><li><b>A new verified function.</b> Add <code>count_greater(xs: &amp;[u32], limit: u32) -&gt; usize</code> to the module 6 crate, <code>learn/course/m06_loops/</code>: its code in <code>src/lib.rt</code>, a spec in <code>specs/Lib.antt</code> modelled on <code>occurrences</code>, and an invariant in <code>proofs/Invariants.antt</code> modelled on <code>count_equal</code>. Then call it from <code>main</code>.</li><li><b>Your own program.</b> Port a small Rust program of yours into <code>src/main.rs</code>. Then move one function into a new verified crate: copy a module&#x27;s folder (say <code>m03_contracts/</code>), rename the target in its <code>BUILD.bazel</code>, add <code>visibility = [&quot;//visibility:public&quot;]</code> to it, and add its label to this binary&#x27;s <code>deps</code>.</li></ol></div>
+</div>
+</section>
+<section class="band end" id="next">
+<div class="wrap">
+<h2>What changed from Rust, and where to go next</h2>
+<table class="stack"><thead><tr><th>Idea</th><th>Rust</th><th>Rattle</th><th>Module</th></tr></thead><tbody>
+<tr><td>Panics and termination</td><td>Any function may panic or loop</td><td><code>#[total]</code>: proved never to panic and always to return</td><td>2</td></tr>
+<tr><td>Arithmetic and indexing</td><td>Checked at run time</td><td>Proved at build time, no run-time check</td><td>2, 4</td></tr>
+<tr><td>Dropping values</td><td>Dropped when they go out of scope</td><td>Linear unless <code>Drop</code> or <code>Copy</code></td><td>2</td></tr>
+<tr><td>What a function does</td><td>Docs and tests</td><td><code>ensures</code>, checked for all inputs</td><td>3</td></tr>
+<tr><td>Preconditions</td><td><code>unsafe</code> and a promise</td><td><code>requires</code>, proved by each caller</td><td>4</td></tr>
+<tr><td>Mutation</td><td><code>&amp;mut T</code></td><td><code>.old</code> and <code>.new</code> in contracts</td><td>5</td></tr>
+<tr><td>Loops</td><td>Tests</td><td>Invariants and measures</td><td>6</td></tr>
+<tr><td>Libraries</td><td>Trust their docs</td><td>Use their contracts; prove lemmas</td><td>7</td></tr>
+<tr><td>Review</td><td>Read the code</td><td>Read the contracts and specs</td><td>8</td></tr>
+<tr><td>Type validity</td><td>Private fields</td><td>Ghost invariants and models</td><td>9</td></tr>
+</tbody></table>
+<p>Next: <code>tests/programs/cat</code> for contracts about IO, <code>examples/exprc</code> for a whole verified compiler, <code>docs/BY_HAND.md</code> for raw pointers, and <code>skills/rattle/SKILL.md</code> with <code>docs/REFERENCE.md</code> for the rules.</p>
+<p class="note">Rattle is an unmaintained research preview with known holes; see <code>docs/THREAT_MODEL.md</code> before relying on a verdict.</p>
+</div>
+</section>
+<script>
+{
+  for (const b of document.querySelectorAll('.cp')) {
+    b.addEventListener('click', async () => {
+      const t = b.closest('.code').querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+      catch (e) { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+    });
+  }
+}
+</script>
+</body>
+</html>

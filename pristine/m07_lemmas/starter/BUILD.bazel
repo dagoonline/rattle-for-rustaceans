@@ -1,0 +1,8 @@
+load("//bazel:rules.bzl", "rattle_library")
+
+# The exercise. It fails until you fix it: bazel build //learn/course/m07_lemmas/starter:m07_starter
+rattle_library(
+    name = "m07_starter",
+    tags = ["manual"],
+    deps = ["//learn/course/m06_loops"],
+)

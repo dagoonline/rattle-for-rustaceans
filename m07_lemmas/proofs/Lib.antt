@@ -1,0 +1,41 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.m07_lemmas.specs use occurrences
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use
+    at_back, at_bound, at_front, at_set, at_set_other, at_set_same, at_take, drop_next, has_some,
+    swap_permutes, take_next
+from native.List use
+    elements, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.List use Perm, append-nil, append_assoc, map, reverse
+use std.List.Perm
+from std.Path use ap, subst, sym, ◌∙◌
+
+-- Tactics do no induction. A fact about a recursive spec is a lemma, proved by cases on the
+-- list and a recursive call for the smaller one. Adding it to the rule set lets every goal use it.
+
+-- A worked example, not used by the tactic: the length of `xs ++ ys`.
+-- The statement is a type: "for all lists xs and ys, length (xs ++ ys) equals length xs + length ys".
+-- One clause per shape of xs. In the second, the recursive call is the induction hypothesis.
+pub length-append : (xs ys : List ℕ) → length (xs ++ ys) ≡ length xs + length ys
+length-append [] ys = grind
+length-append (x ∷ xs) ys = grind (length-append xs ys)
+
+-- Counting over `xs ++ ys` is counting over each.
+pub occurrences-append : (key : ℕ) (xs ys : List ℕ)
+    → occurrences key (xs ++ ys) ≡ occurrences key xs + occurrences key ys
+occurrences-append _ [] _ = grind
+occurrences-append key (x ∷ xs) ys = grind (occurrences-append key xs ys)
+
+-- A count is at most the length, which is what rules out overflow in `+`.
+pub occurrences-bound : (key : ℕ) (xs : List ℕ) → occurrences key xs ≤ length xs
+occurrences-bound _ [] = grind
+occurrences-bound key (x ∷ xs) = grind (occurrences-bound key xs)
+
+pub ruleset default_tactic = (auto, occurrences-append, occurrences-bound)
