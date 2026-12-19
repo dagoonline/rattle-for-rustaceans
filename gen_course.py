@@ -384,9 +384,24 @@ def module_html(n, m):
 </section>'''
 
 
+# The syllabus in the page header: the modules in four stages, with what each one has you write.
+STAGES = [
+    ("Checked by the build", [("m1", "nothing new: plain Rust"), ("m2", "arithmetic that can't overflow, `#[derive(Drop)]`")]),
+    ("Stating behaviour", [("m3", "`ensures` and a spec"), ("m4", "`requires`"), ("m5", "`.old` and `.new`")]),
+    ("Writing proofs", [("m6", "what each loop keeps true, and why it ends"), ("m7", "proofs by cases over lists")]),
+    ("Specs and programs", [("m8", "contracts strong enough to catch bugs"), ("m9", "a `ghost` invariant and a model"), ("m10", "a Rust `main` on verified crates")]),
+]
+_num = {m["id"]: (i + 1, m) for i, m in enumerate(MODULES)}
+assert sorted(x for _, rows in STAGES for x, _ in rows) == sorted(_num), "every module in exactly one stage"
 steps = "".join(
-    f'<a class="step" href="#{m["id"]}" style="--h:{20 + i * 8}%"><span class="sn">{i + 1}</span><span class="st">{inline(m["title"])}</span></a>'
-    for i, m in enumerate(MODULES)
+    f'<div class="stage"><h2 class="sh">{html.escape(name)}</h2><ol class="mods">'
+    + "".join(
+        f'<li><a href="#{mid}"><span class="mn">{_num[mid][0]}</span><span class="mt">{inline(_num[mid][1]["title"])}</span>'
+        f'<span class="mw">You write {inline(what)}</span></a></li>'
+        for mid, what in rows
+    )
+    + "</ol></div>"
+    for name, rows in STAGES
 )
 links = "".join(f'<a href="#{m["id"]}">{i + 1}</a>' for i, m in enumerate(MODULES))
 body = "\n".join(module_html(i + 1, m) for i, m in enumerate(MODULES))
@@ -397,7 +412,7 @@ page = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rattle for Rust developers</title>
-<meta name="claude:search" content="A step-by-step course that teaches Rattle, a verified Rust-like language, to Rust developers. Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants, each with a worked example, a failing starter exercise, the real compiler output, hints and a verified solution. Dark page with a rising staircase of modules.">
+<meta name="claude:search" content="A step-by-step course that teaches Rattle, a verified Rust-like language, to Rust developers. Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants, each with a worked example, a failing starter exercise, the real compiler output, hints and a verified solution. Dark page that opens with a syllabus of the ten modules in four stages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -417,17 +432,20 @@ p,li{{max-width:70ch;color:var(--soft)}}
 a{{color:var(--rose)}}
 code{{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}}
 p code,li code,summary code,.vs code{{background:#2e1d33;padding:1px 5px;border-radius:4px;color:#fff}}
-.hero{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:end}}
+.hero{{display:grid;gap:clamp(20px,3vw,36px)}}.hero>div:first-child{{max-width:760px}}
 @media(max-width:820px){{.hero{{grid-template-columns:minmax(0,1fr)}}}}
 .lede{{font-size:18px;color:var(--soft)}}
-.stairs{{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;align-items:end;height:clamp(260px,42vh,420px)}}
-.step{{height:var(--h);background:linear-gradient(180deg,#3b2547,#2a1a31);border-top:3px solid var(--dusk);border-radius:6px 6px 0 0;display:flex;flex-direction:column;justify-content:space-between;padding:8px 6px;text-decoration:none;color:#fff;transition:background .2s}}
-.step:hover,.step:focus-visible{{background:linear-gradient(180deg,#5a3550,#3b2547);border-top-color:var(--rose);outline:none}}
-.step:last-child{{border-top-color:var(--rose)}}
-.sn{{font:500 22px "Inter Tight",sans-serif}}
-.st{{font-size:13px;line-height:1.25;color:var(--soft);writing-mode:vertical-rl;transform:rotate(180deg);max-height:100%;overflow:hidden}}
-.ends{{display:flex;justify-content:space-between;font-size:14px;color:var(--dusk);margin-top:8px}}
-.ends b{{color:var(--rose);font-weight:600}}
+.syl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}}
+.stage{{background:var(--panel);border-radius:14px;padding:14px 12px 10px;border-top:3px solid var(--dusk)}}
+.stage:last-child{{border-top-color:var(--rose)}}
+h2.sh{{font:600 14px/1.3 Inter,sans-serif;color:var(--dusk);margin:0 0 6px 8px}}
+.mods{{list-style:none;margin:0;padding:0}}
+.mods a{{display:grid;grid-template-columns:2.2em minmax(0,1fr);column-gap:10px;align-items:baseline;padding:7px 8px;border-radius:8px;text-decoration:none;color:#fff;min-height:44px}}
+.mods a:hover,.mods a:focus-visible{{background:#33203a;outline:2px solid var(--rose);outline-offset:-2px}}
+.mn{{grid-row:span 2;font:500 22px/1 "Inter Tight",sans-serif;color:var(--rose)}}
+.mt{{font-weight:600;line-height:1.3}}
+.mw{{font-size:14px;color:var(--soft);line-height:1.35}}
+.mw code{{font-size:.85em;white-space:nowrap}}
 nav.toc{{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}}
 nav .scroll{{display:flex;gap:4px;align-items:center;max-width:1040px;margin:0 auto;padding:8px 0}}
 nav a{{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;text-decoration:none;color:var(--soft);border-radius:8px;font-weight:600}}
@@ -465,7 +483,7 @@ table{{border-collapse:collapse;width:100%;font-size:15px}}
 th,td{{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}}
 th{{color:var(--dusk);font-weight:600}}
 td:first-child{{color:#fff}}
-@media(max-width:600px){{table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;padding-block:10px}}.stack td{{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}}.stack td::before{{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dusk)}}.st{{display:none}}}}
+@media(max-width:600px){{table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;padding-block:10px}}.stack td{{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}}.stack td::before{{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dusk)}}}}
 </style>
 <script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script>
 </head>
@@ -478,8 +496,7 @@ td:first-child{{color:#fff}}
 <p>The compiler output shown on this page comes from real builds, and every solution was verified with a Rattle compiler bootstrapped from source. The exercises are in <a href="https://github.com/dagoonline/rattle-for-rustaceans">github.com/dagoonline/rattle-for-rustaceans</a>. This course is not affiliated with Anthropic.</p>
 </div>
 <div>
-<div class="stairs" aria-label="The ten modules">{steps}</div>
-<div class="ends"><span>Plain Rust</span><b>Proved program</b></div>
+<div class="syl" role="navigation" aria-label="Syllabus">{steps}</div>
 </div>
 </div>
 </header>
