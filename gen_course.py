@@ -51,7 +51,8 @@ MODULES = [
         'dir': 'm01_dialect',
         'title': 'Rust code in Rattle',
         'body': [
-            ('p', "A `.rs` file, or a module with `#![dialect(Rust)]`, follows Rust's rules. Overflow and bad indices panic, and every type can be dropped. The build proves that this code is memory safe, including the standard library code it calls. It can still panic, loop or give a wrong answer."),
+            ('p', "A `.rs` file, or a module with `#![dialect(Rust)]`, is compiled as Rust with some differences. Integer overflow, division by zero, out-of-range shifts and bad indices always panic, also where Rust would wrap on overflow in a release build. A panic aborts the process with `SIGILL` and does not unwind. Every type that the module declares can be dropped, so the dialect has no linear types of its own."),
+            ('p', "The build proves that this code has no undefined behaviour. Most of the standard library it calls is proved too; `docs/THREAT_MODEL.md` lists the exceptions. The program can still panic, loop or print a wrong answer."),
             ('files', [
                 'm01_dialect/src/main.rs',
             ]),
@@ -61,12 +62,12 @@ MODULES = [
         'exercise': {
             'goal': 'Compare the same out-of-bounds index in Rust and in plain Rattle.',
             'steps': [
-                'Add `println!("{}", words[10]);` at the end of `main` in `m01_dialect/src/main.rs` and run `bazel run //learn/course/m01_dialect`. It builds, then panics with `index out of bounds` and exits with code 132. Remove the line.',
+                'Add `println!("{}", words[10]);` at the end of `main` in `m01_dialect/src/main.rs` There are only five words. Run `bazel run //learn/course/m01_dialect`. The build succeeds. The program prints the two lines shown above, then panics with `index out of bounds` and exits with code 132 (`SIGILL`). Remove the line.',
                 "Run the starter's `.dev` command. In a `.rt` file the same index is a build error.",
                 'Make `tenth` return `0` when `words` has no element at index 10.',
             ],
             'cmd': 'bazel run //learn/course/m01_dialect/starter:m01_starter.dev',
-            'done': 'the `.dev` command prints nothing.',
+            'done': 'the `.dev` command reports no errors.',
             'starter': [
                 'm01_dialect/starter/src/lib.rt',
             ],
@@ -84,13 +85,13 @@ MODULES = [
         'dir': 'm02_obligations',
         'title': 'Operators are goals, and types are linear',
         'body': [
-            ('p', 'From here on the code is plain Rattle, in `.rt` files. Arithmetic, indexing and `as` casts have no run-time checks. Each one is a goal: a fact the build must prove, such as that `a + b` does not overflow. The default tactic proves most goals that hold. When it fails, the build prints the goal and usually a counterexample.'),
+            ('p', 'From here on the code is plain Rattle, in `.rt` files. Arithmetic, indexing and `as` casts have no run-time checks. Each of them creates a goal, a fact the build must prove, such as that `a + b` does not overflow. The default tactic tries every goal. When it cannot prove one, the build prints the goal and the facts it had, and, if the goal is false, values that make it fail.'),
             ('p', 'In a counterexample, `known.args.a = 255` means the goal fails when the parameter `a` is 255.'),
             ('h', 'Linear types'),
-            ('p', "A Rust value is used at most once and dropped if unused. A Rattle value must be used exactly once: moved into a function, returned, stored, or destructured by a pattern that names every field. Leaving it unused is an error. `#[derive(Drop)]` gives a type Rust's behaviour, and `Copy` types can also be duplicated."),
+            ('p', "A Rust value is used at most once and dropped if unused. A Rattle value must be used exactly once: moved into a function, returned, stored, or destructured by a pattern that names every field. Leaving it unused is an error. Reading a field such as `r.value` copies the field and does not use `r`. `#[derive(Drop)]` gives a type Rust's behaviour, and `Copy` types can also be duplicated."),
             ('code', 'pub struct Reading {\n    pub value: u8,\n}\n\n// Used up by a pattern that names every field: no `Drop` needed.\npub fn take_apart(r: Reading) -> u8 {\n    let Reading { value } = r;\n    value\n}\n\n// Used up by passing it on: returning moves it to the caller.\npub fn pass_on(r: Reading) -> Reading {\n    r\n}', 'Two ways to use up a linear value (both build)'),
             ('h', '#[total] and proofs/Lib.antt'),
-            ('p', 'With `#[total]`, the build also proves that a function never panics and always returns. Each crate has a `proofs/Lib.antt`. Until module 6 it is the file below, which enables the default tactic.'),
+            ('p', 'With `#[total]`, the build also proves that the function never panics and that it returns, assuming no thread is starved. A system call may block, so total code does no IO. A plain Rattle function without `#[total]` may panic or loop, but it still has no undefined behaviour. Each crate has a `proofs/Lib.antt`. Until module 6 it is the file below, which enables the default tactic.'),
             ('files', [
                 'm02_obligations/proofs/Lib.antt',
             ]),
@@ -102,7 +103,7 @@ MODULES = [
                 '`average` fails because `a + b` can overflow. Rewrite it so that it still returns the floor of `(a + b) / 2`, for example 255 for `(255, 255)` and 1 for `(1, 2)`. Nothing checks the result until module 3.',
             ],
             'cmd': 'bazel run //learn/course/m02_obligations/starter:m02_starter.dev',
-            'done': 'the `.dev` command prints nothing.',
+            'done': 'the `.dev` command reports no errors.',
             'starter': [
                 'm02_obligations/starter/src/lib.rt',
             ],
@@ -122,12 +123,12 @@ MODULES = [
         'dir': 'm03_contracts',
         'title': 'Contracts',
         'body': [
-            ('p', '`ensures` states what a function returns, and the build checks it for every input. `result` is the return value. `specs.larger` is defined in `specs/Lib.antt`.'),
+            ('p', '`ensures` states what holds when the function returns, for every input that meets its `requires`. `result` is the return value. `specs.larger` is defined in `specs/Lib.antt`.'),
             ('snippet', 'm03_contracts/src/lib.rt', '#[total]\npub fn max', 'src/lib.rt'),
             ('files', [
                 'm03_contracts/specs/Lib.antt',
             ]),
-            ('p', 'Clauses and specs are written in AnTT and never run. Their numbers are natural numbers. `≡` is equality, `×` is and, `→` is implies. Functions are applied without parentheses: `specs.larger x y`. `cond (ltb x y) y x` means `if x < y { y } else { x }`.'),
+            ('p', 'Clauses and specs are written in AnTT and never run. Unsigned integers appear in them as natural numbers (`ℕ`), on which `-` stops at 0. Signed integers are `ℤ`, with their own operators such as `<ℤ`. `≡` is equality, `×` is and, `→` is implies. Functions are applied without parentheses: `specs.larger x y`. In the spec, `abbrev pub` makes a definition visible to clauses and tactics, and `cond (ltb x y) y x` means `if x < y { y } else { x }`.'),
             ('p', '`requires` states what the caller must prove. `specs.clamp lo hi x` takes its arguments in a different order from `clamp(x, lo, hi)`.'),
             ('p', 'In a goal, the text inside `⟦ ⟧` is your clause, and `where` says what each name stands for. `if-x-lo.value` is the value of the `if x < lo` expression.'),
         ],
@@ -135,10 +136,10 @@ MODULES = [
             'goal': 'Fix `clamp`, then add a second clause.',
             'steps': [
                 'Find the bug in the body from the counterexample.',
-                'Add `ensures in_range { .. }`, stating that `result` is between `lo` and `hi`.',
+                'Add `ensures in_range { .. }`, stating that `result` is between `lo` and `hi`. The build reports the goal for this clause as `returns-clause-in_range`.',
             ],
             'cmd': 'bazel run //learn/course/m03_contracts/starter:m03_starter.dev',
-            'done': 'the `.dev` command prints nothing with both clauses in place.',
+            'done': 'the `.dev` command reports no errors with both clauses in place.',
             'starter': [
                 'm03_contracts/starter/src/lib.rt',
             ],
@@ -158,7 +159,7 @@ MODULES = [
         'title': 'Preconditions and callers',
         'body': [
             ('p', '`xs[i]` is a goal. `requires { i < length xs.now }` moves it to the callers, which must prove it at each call. Nothing is checked at run time. A caller sees the contract of `get`, not its body.'),
-            ('p', 'In the starter, `#![targets("x86_64-linux")]` fixes `usize` at 64 bits. `xs.now` is the slice behind the reference, as a list. `length` and `item_at` work on lists, and `ghost { .. }` imports them for clauses.'),
+            ('p', 'In the starter, `#![targets("x86_64-linux")]` fixes `usize` at 64 bits. `xs.now` is the slice behind the reference, as a list. `length l` is the length of a list. `item_at l i` is `Some` of the element at index `i`, or `None` past the end. The `ghost { .. }` line imports it for clauses, as `get_elem?` renamed to `item_at`.'),
         ],
         'exercise': {
             'goal': 'Give `get` a precondition and make `first_or` meet it.',
@@ -167,7 +168,7 @@ MODULES = [
                 'Change `first_or` so that it calls `get` only on a non-empty slice.',
             ],
             'cmd': 'bazel run //learn/course/m04_requires/starter:m04_starter.dev',
-            'done': 'the `.dev` command prints nothing and `get` still has no run-time check.',
+            'done': 'the `.dev` command reports no errors and `get` still has no run-time check.',
             'starter': [
                 'm04_requires/starter/src/lib.rt',
             ],
@@ -186,7 +187,7 @@ MODULES = [
         'dir': 'm05_mut',
         'title': 'Mutable references',
         'body': [
-            ('p', 'For a `&mut` parameter `x`, a clause can use `x.old`, the value on entry, and `x.new`, the value when the borrow ends. This works because the borrow checker rules out aliasing. Raw pointers need manual proofs; see `docs/BY_HAND.md` in the Rattle repository.'),
+            ('p', 'For a `&mut` parameter `x`, a clause can use `x.old`, the value on entry, and `x.new`, the value when the borrow ends. This works because the borrow checker rules out aliasing. Raw pointers, and for now some safe code, need proofs by hand; see `docs/BY_HAND.md` in the Rattle repository.'),
         ],
         'exercise': {
             'goal': 'Fix `swap`, then make `bump` stop at 255 and give it a contract.',
@@ -195,7 +196,7 @@ MODULES = [
                 'Make `bump` leave 255 unchanged, and add an `ensures` clause for `c.new`.',
             ],
             'cmd': 'bazel run //learn/course/m05_mut/starter:m05_starter.dev',
-            'done': 'the `.dev` command prints nothing and `bump` has an `ensures` clause.',
+            'done': 'the `.dev` command reports no errors and `bump` has an `ensures` clause.',
             'starter': [
                 'm05_mut/starter/src/lib.rt',
             ],
@@ -214,7 +215,7 @@ MODULES = [
         'dir': 'm06_loops',
         'title': 'Loop invariants and measures',
         'body': [
-            ('p', 'A loop needs an invariant: a fact that holds at the start of every iteration. In a `#[total]` function, a `while` loop also needs a measure, a number that decreases each iteration. `for` loops over slices do not. Both go in `proofs/Invariants.antt`.'),
+            ('p', 'A loop needs an invariant: a fact that holds at the start of every iteration. In a `#[total]` function, a `while` loop or a `loop` also needs a measure, a number that decreases each iteration. A `for` loop over a slice usually does not. Both go in `proofs/Invariants.antt`.'),
             ('p', 'The spec defines `occurrences` by cases on the list. `[]` is the empty list, and `x ∷ rest` has first element `x`. `eqb x key` is `x == key`.'),
             ('files', [
                 'm06_loops/starter/src/lib.rt',
@@ -222,12 +223,13 @@ MODULES = [
             ]),
             ('h', 'proofs/Invariants.antt'),
             ('list', [
+                'The header, the imports and `{𝓁}` are boilerplate. Copy them as they are.',
                 '`abbrev pub count_equal {𝓁} : count_equal-given {𝓁, _}` declares the invariants of `count_equal`. The build generates the type.',
                 '`record { loop-x = ..; }` has one field per loop, named after its `for` variable or the first variable in its condition. A measure is a field such as `loop-i-measure`.',
-                '`λ now. P` maps the loop state to a fact. `now.count` is the variable `count`, and `now.x-iterator` is the part of the slice not yet visited. A reference is `now.xs.now` in an invariant and `now.xs` in a measure.',
+                '`λ now. P` maps the loop state to a fact. `now.count` is the variable `count`, and `now.x-iterator` is the part of the slice not yet visited. A `&` parameter is `now.xs.now` in an invariant and `now.xs` in a measure.',
                 '`(j : ℕ) → P` means `P` for every `j`. `≢` is not equal.',
             ]),
-            ('p', 'Inside and after the loop, the build knows only what the invariant states, so any bound needed to rule out overflow has to be part of it.'),
+            ('p', 'Of the variables a loop changes, the build knows only what the invariant states, inside the loop and after it. Any bound needed to rule out overflow has to be part of the invariant.'),
             ('files', [
                 'm06_loops/starter/proofs/Invariants.antt',
             ]),
@@ -240,15 +242,15 @@ MODULES = [
                 'Prove the remaining goal, `returns-clause-miss`, in `proofs/Lib.antt`. The error shows the declaration to add.',
             ],
             'cmd': 'bazel run //learn/course/m06_loops/starter:m06_starter.dev',
-            'done': 'the `.dev` command prints nothing.',
+            'done': 'the `.dev` command reports no errors.',
             'starter': [
                 'm06_loops/starter/proofs/Lib.antt',
             ],
             'errors': "error: missing field(s) of `find-given`: loop-i-measure\n  --> learn/course/m06_loops/starter/proofs/Invariants.antt:27:8\nerror: `count_equal` has goals that its tactic doesn't prove\n  --> learn/course/m06_loops/starter/src/lib.rt:11:1\n    goal overflow_add-count, line 17 : (loop-x.count + 1) < (address_space target)\n\nand, once both are fixed:\n\nerror: `find` has goals that its tactic doesn't prove\n    goal returns-clause-miss, line 36 : ⟦result ≡ None → (i : ℕ) → item_at xs.now i ≢ Some key⟧ …\n    otherwise answer each goal in proofs/, like this:\n      pub find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}",
             'hints': [
-                '`now.count + length now.x-iterator ≤ length now.xs.now`.',
+                '`address_space target` in the goal is `usize::MAX + 1`. A bound that works is `now.count + length now.x-iterator ≤ length now.xs.now`, because `count` grows by at most one per element visited.',
                 '`loop-i-measure = λ now. length now.xs - now.i;`',
-                'Import `find-returns-clause-miss-goal` from `Rattle.m06_starter.crate.needs`. Add `pub find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}` and `find-returns-clause-miss known _ i found = grind (elements, known.loop-i.invariant i)`. `known` holds the facts at that point, and `grind` searches with the facts it is given. The invariant is needed at index `i`, which the tactic cannot choose.',
+                'Goal types are in the generated module `Rattle.<target>.crate.needs`, where `<target>` is the Bazel target name, here `m06_starter`. Add `from Rattle.m06_starter.crate.needs use find-returns-clause-miss-goal` to the imports. Then add `pub find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}` and `find-returns-clause-miss known _ i found = grind (elements, known.loop-i.invariant i)`. In the proof, `known` holds the facts at that point and `i` is the index from the clause. `grind` searches using the facts it is given. The invariant is needed at index `i`, which the tactic cannot choose.',
             ],
             'solution': [
                 'm06_loops/proofs/Invariants.antt',
@@ -265,7 +267,7 @@ MODULES = [
             ('p', 'This crate calls `count_equal` from the module 6 solution twice. The contract of `count_in_both` is about `occurrences key (a ++ b)`, where `++` joins lists. Proving it needs a fact about `occurrences` and `++` for all lists, which takes induction, and tactics do not do induction.'),
             ('p', 'A lemma is a named proof whose type is its statement. A proof by induction on a list has a case for `[]` and a case for `x ∷ xs` that calls itself on `xs`:'),
             ('snippet', 'm07_lemmas/proofs/Lib.antt', '-- A worked example', 'proofs/Lib.antt'),
-            ('p', 'Lemmas listed in `pub ruleset default_tactic = (auto, ..)` are available for every goal.'),
+            ('p', '`pub ruleset default_tactic = (auto, ..)` lists the facts the default tactic may use for every goal. `auto` is the standard set, and the `use auto as default_tactic` line in earlier modules is the same as `(auto)`. A lemma added to the list must be `pub` and defined above that line.'),
         ],
         'exercise': {
             'goal': 'Prove two lemmas and add them to the rule set.',
@@ -274,7 +276,7 @@ MODULES = [
                 'For `overflow_add-result`, show that `occurrences key xs` is at most `length xs`.',
             ],
             'cmd': 'bazel run //learn/course/m07_lemmas/starter:m07_starter.dev',
-            'done': 'the `.dev` command prints nothing.',
+            'done': 'the `.dev` command reports no errors.',
             'starter': [
                 'm07_lemmas/starter/src/lib.rt',
                 'm07_lemmas/starter/proofs/Lib.antt',
@@ -283,7 +285,7 @@ MODULES = [
             'hints': [
                 '`(key : ℕ) (xs ys : List ℕ) → occurrences key (xs ++ ys) ≡ occurrences key xs + occurrences key ys`.',
                 'The second lemma has the same shape, with `≤`.',
-                'Both proofs follow `length-append`: `lemma _ [] .. = grind` and `lemma key (x ∷ xs) .. = grind (lemma key xs ..)`.',
+                'Both proofs follow `length-append`: `lemma _ [] .. = grind` and `lemma key (x ∷ xs) .. = grind (lemma key xs ..)`. Here `..` stands for the remaining arguments, if there are any.',
             ],
             'solution': [
                 'm07_lemmas/proofs/Lib.antt',
@@ -297,7 +299,7 @@ MODULES = [
         'body': [
             ('p', 'A contract can be proved and still say less than intended, and the build does not warn about it. This starter builds, but each function contradicts its doc comment, for one of three reasons described in `docs/THREAT_MODEL_DETAILS.md`:'),
             ('list', [
-                'A constant in a clause pattern is a new variable. `Some LIMIT` matches any `Some`.',
+                'A constant in a clause pattern binds a new variable. In Rust, the pattern `Some(LIMIT)` compares with the constant. In a clause, `Some LIMIT` matches any `Some`.',
                 'Subtraction on natural numbers stops at 0.',
                 '`result ≤ 255` holds for every `u8`.',
             ]),
@@ -310,7 +312,7 @@ MODULES = [
                 'Fix the body.',
             ],
             'cmd': 'bazel run //learn/course/m08_pitfalls/starter:m08_starter.dev',
-            'done': 'each contract matches its doc comment and the `.dev` command prints nothing.',
+            'done': 'each contract matches its doc comment and the `.dev` command reports no errors.',
             'starter': [
                 'm08_pitfalls/starter/src/lib.rt',
             ],
@@ -331,7 +333,7 @@ MODULES = [
         'dir': 'm09_types',
         'title': 'Type invariants and models',
         'body': [
-            ('p', 'A `ghost` field states a condition on a type. Every method that changes a value must prove the condition still holds, and every method may assume it.'),
+            ('p', 'A `ghost` field states an invariant of a type. Code that creates or changes a value must prove it, and code that has a value may assume it.'),
             ('p', '`ghost even: { n % 2 ≡ 0 }` exists only in proofs. `impl Model for Even` says how contracts see the type: `ghost Value = { ℕ }` makes it a number, and `ghost Even = { λ n. n }` computes that number from the fields. In errors, `fields_of-self.n` is the field `n`.'),
         ],
         'exercise': {
@@ -342,7 +344,7 @@ MODULES = [
                 'Add `ensures even { result % 2 ≡ 0 }` to `get`.',
             ],
             'cmd': 'bazel run //learn/course/m09_types/starter:m09_starter.dev',
-            'done': 'the `.dev` command prints nothing.',
+            'done': 'the `.dev` command reports no errors.',
             'starter': [
                 'm09_types/starter/src/lib.rt',
             ],
@@ -376,11 +378,11 @@ MODULES = [
             ('out', '3 appears 3 times in the morning\n3 appears 4 times all day\nfirst 9 is at index 3\neven number: 4', 'Output'),
         ],
         'exercise': {
-            'goal': 'Three optional extensions. Each is complete when `bazel run //learn/course/m10_capstone` builds and runs.',
+            'goal': 'Three optional extensions. Step 1 cannot build. The other two are complete when `bazel run //learn/course/m10_capstone` builds and runs.',
             'steps': [
                 'Call `e.add_two()` 200 times in a loop. Why can no proof make this build?',
-                'Add `count_greater(xs: &[u32], limit: u32) -> usize` to `m06_loops`, with a spec and an invariant, and call it from `main`.',
-                'Move one of your own functions into a new verified crate. Copy `m03_contracts/`, rename the target, make it public, and add it to `deps`.',
+                'Add `count_greater(xs: &[u32], limit: u32) -> usize` to `m06_loops`: the code in `src/lib.rt`, a spec in `specs/Lib.antt` based on `occurrences`, and an invariant in `proofs/Invariants.antt` based on the one for `count_equal`. Call it from `main`.',
+                'Move one of your own functions into a new verified crate. Copy `m03_contracts/` without its `starter/` folder, rename the target in `BUILD.bazel`, and add its label to the `deps` of this binary.',
             ],
         },
     },
@@ -568,7 +570,7 @@ h1{{font-size:18px}}
 <h2>Setup</h2>
 
 <p>You need the Rattle compiler, built from source. Follow <a href="https://github.com/anthropics/rattle/tree/main/rattle#getting-started">Getting started</a> in the Rattle repository. The course was verified at commit <code>3237c14</code>.</p>
-<p>Clone the exercises into <code>learn/course</code> inside the <code>rattle/</code> folder:</p>
+<p>Clone the exercises into <code>learn/course</code> inside the <code>rattle/</code> folder. The build labels, <code>//learn/course/...</code>, assume that path.</p>
 {code("cd rattle   # the rattle/ folder inside your checkout, next to build/" + chr(10) + "git clone https://github.com/dagoonline/rattle-for-rustaceans.git learn/course" + chr(10) + "bazel build //learn/course/...   # verifies every solution", "Get the exercises")}
 <p>Clauses, specs and proofs are written in AnTT, the proof assistant that comes with Rattle. A crate keeps them in separate folders:</p>
 <table class="stack"><thead><tr><th>Path</th><th>Holds</th></tr></thead><tbody>
@@ -578,7 +580,7 @@ h1{{font-size:18px}}
 <tr><td><code>BUILD.bazel</code></td><td>A <code>rattle_library</code> or <code>rattle_binary</code></td></tr>
 </tbody></table>
 {cmd("bazel build //learn/course/...                                  # every solution, fully verified" + chr(10) + "bazel run //learn/course/m03_contracts/starter:m03_starter.dev    # one exercise, fast recheck" + chr(10) + "bazel build //learn/course/m03_contracts/starter:m03_starter      # the same, fully verified")}
-<p>Each exercise is a starter crate that fails to build. Edit the files under <code>starter/</code> and rerun its <code>.dev</code> command, which takes about a second, until it prints nothing.</p>
+<p>Modules 1 to 9 each have a starter crate under <code>starter/</code>. All of them except module 8's fail to build. Edit the starter's files and rerun its <code>.dev</code> command until it reports no errors. The <code>.dev</code> command rechecks only what changed and gives no verdict. <code>bazel build</code> on the same label without <code>.dev</code> is the full check. The first build of any crate also checks Rattle's logic and standard library, which takes about five minutes.</p>
 
 {pager_setup}
 </section>
@@ -587,18 +589,18 @@ h1{{font-size:18px}}
 <p class="kick">After module 10</p>
 <h2>Summary</h2>
 <table class="stack"><thead><tr><th>Idea</th><th>Rust</th><th>Rattle</th><th>Module</th></tr></thead><tbody>
-<tr><td>Panics and termination</td><td>Any function may panic or loop</td><td><code>#[total]</code>: proved never to panic and always to return</td><td>2</td></tr>
-<tr><td>Arithmetic and indexing</td><td>Checked at run time</td><td>Proved at build time, no run-time check</td><td>2, 4</td></tr>
+<tr><td>Panics and termination</td><td>Any function may panic or loop</td><td><code>#[total]</code>: proved never to panic and to return; no IO</td><td>2</td></tr>
+<tr><td>Arithmetic and indexing</td><td>Indexing checked at run time; overflow checked in debug builds, wraps in release</td><td>Plain Rattle: proved at build time, no run-time check. Rust dialect: always panics</td><td>2, 4</td></tr>
 <tr><td>Dropping values</td><td>Dropped when they go out of scope</td><td>Linear unless <code>Drop</code> or <code>Copy</code></td><td>2</td></tr>
-<tr><td>What a function does</td><td>Documentation and tests</td><td><code>ensures</code>, checked for all inputs</td><td>3</td></tr>
+<tr><td>What a function does</td><td>Documentation and tests</td><td><code>ensures</code>, proved for every input that meets <code>requires</code></td><td>3</td></tr>
 <tr><td>Preconditions</td><td><code>assert!</code> at run time, or a documented <code>unsafe fn</code></td><td><code>requires</code>, proved by each caller</td><td>4</td></tr>
 <tr><td>Mutation</td><td><code>&amp;mut T</code></td><td><code>.old</code> and <code>.new</code> in contracts</td><td>5</td></tr>
-<tr><td>Loops</td><td>Tests</td><td>Invariants and measures</td><td>6</td></tr>
+<tr><td>Loops</td><td>Tests</td><td>Invariants, and measures in total code</td><td>6</td></tr>
 <tr><td>Libraries</td><td>Documentation</td><td>Use their contracts; prove lemmas</td><td>7</td></tr>
-<tr><td>Review</td><td>The code and its tests</td><td>Read the contracts and specs</td><td>8</td></tr>
+<tr><td>Review</td><td>The code and its tests</td><td>Read the contracts, <code>specs/</code>, what they import, and <code>BUILD.bazel</code></td><td>8</td></tr>
 <tr><td>Type validity</td><td>Private fields</td><td>Ghost invariants and models</td><td>9</td></tr>
 </tbody></table>
-<p>In the Rattle repository, <code>tests/programs/cat</code> has contracts about IO, <code>examples/exprc</code> is a verified compiler, and <code>docs/REFERENCE.md</code> has the full rules.</p>
+<p>In the Rattle repository, <code>tests/programs/cat</code> has contracts about IO, <code>examples/exprc</code> is a verified compiler, <code>docs/REFERENCE.md</code> has the full rules, and <code>skills/rattle/SKILL.md</code> summarises the rules these modules use.</p>
 <p class="note">Rattle is an unmaintained research preview with known soundness holes, listed in <code>docs/THREAT_MODEL.md</code>.</p>
 {pager_next}
 </section>

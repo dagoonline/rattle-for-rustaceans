@@ -1,5 +1,6 @@
-// Plain Rust. A `.rs` file is in the Rust dialect: overflow and bad indices panic,
-// every type can be dropped, and no contracts are allowed. Rattle still proves it memory safe.
+// A `.rs` file is in the Rust dialect. Integer overflow and bad indices always panic,
+// a panic aborts, and every type declared here can be dropped.
+// Rattle proves that the program has no undefined behaviour.
 
 struct Stats {
     count: usize,
@@ -29,5 +30,4 @@ fn main() {
     let s = stats(&words);
     println!("{} words, {} letters, longest: {}", s.count, s.total, s.longest);
     println!("{:?}", shout(&words[..2]));
-    println!("{}", words[10]);
 }
