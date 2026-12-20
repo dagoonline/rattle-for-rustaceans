@@ -1,42 +1,37 @@
 # Rattle for Rustaceans
 
-An unofficial, hands-on course that teaches [Rattle](https://github.com/anthropics/rattle) to Rust developers. Rattle is Anthropic's research language: Rust-like code with contracts and proofs, checked down to the executable. This course is not from Anthropic.
+An unofficial course that teaches [Rattle](https://github.com/anthropics/rattle) to Rust developers. Not affiliated with Anthropic.
 
-Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants. Each one has a worked example, a starter crate that fails to build, the compiler's real output, hints, and a solution that the compiler has verified.
+Ten modules, from plain Rust to contracts, loop invariants, lemmas and type invariants. Each ends with a starter crate that fails to build until you fix it. All solutions are verified.
 
 **Read the course:** https://dagoonline.github.io/rattle-for-rustaceans/
 
 ## Setup
 
-You need x86-64 Linux with AVX2, a checkout of [anthropics/rattle](https://github.com/anthropics/rattle), and Bazelisk installed as `bazel`. The course was verified at Rattle commit `3237c1496`.
+Build the Rattle compiler by following [Getting started](https://github.com/anthropics/rattle/tree/main/rattle#getting-started) in the Rattle repository. The course was verified at commit `3237c1496`. Then clone this repository into its `rattle/` folder as `learn/course`:
 
-1. Build the compiler, as Rattle's README says: `./bootstrap.sh` in its `rattle/` folder. It takes about three hours on 12 cores and needs GNU coreutils. On systems where `ls --version` says uutils, put GNU's tools first on `PATH` for the build.
-2. Clone this repository **into** that folder as `learn/course`. The name matters, since the build labels are `//learn/course/...`:
-
-   ```sh
-   cd rattle   # the folder that holds build/rattle
-   git clone https://github.com/dagoonline/rattle-for-rustaceans.git learn/course
-   bazel build //learn/course/...   # verifies every solution
-   ```
-
-   The first build checks Rattle's logic and standard library: about four minutes and 9 GB of disk, cached after that.
+```sh
+cd rattle
+git clone https://github.com/dagoonline/rattle-for-rustaceans.git learn/course
+bazel build //learn/course/...   # verifies every solution
+```
 
 ## Doing the exercises
 
 | Module | Topic | Exercise |
 |---|---|---|
-| 1 | Your Rust already proves safe | `bazel run //learn/course/m01_dialect/starter:m01_starter.dev` |
-| 2 | Operators are goals, types are linear | `bazel run //learn/course/m02_obligations/starter:m02_starter.dev` |
-| 3 | Contracts and specs | `bazel run //learn/course/m03_contracts/starter:m03_starter.dev` |
-| 4 | `requires` and callers | `bazel run //learn/course/m04_requires/starter:m04_starter.dev` |
-| 5 | `&mut`: before and after | `bazel run //learn/course/m05_mut/starter:m05_starter.dev` |
+| 1 | Rust code in Rattle | `bazel run //learn/course/m01_dialect/starter:m01_starter.dev` |
+| 2 | Operators are goals, and types are linear | `bazel run //learn/course/m02_obligations/starter:m02_starter.dev` |
+| 3 | Contracts | `bazel run //learn/course/m03_contracts/starter:m03_starter.dev` |
+| 4 | Preconditions and callers | `bazel run //learn/course/m04_requires/starter:m04_starter.dev` |
+| 5 | Mutable references | `bazel run //learn/course/m05_mut/starter:m05_starter.dev` |
 | 6 | Loop invariants and measures | `bazel run //learn/course/m06_loops/starter:m06_starter.dev` |
 | 7 | Lemmas by induction | `bazel run //learn/course/m07_lemmas/starter:m07_starter.dev` |
-| 8 | Contracts that verify and mean nothing | `bazel run //learn/course/m08_pitfalls/starter:m08_starter.dev` (it builds; that is the point) |
-| 9 | Types with invariants | `bazel run //learn/course/m09_types/starter:m09_starter.dev` |
-| 10 | Capstone | `bazel run //learn/course/m10_capstone` |
+| 8 | Contracts that prove too little | `bazel run //learn/course/m08_pitfalls/starter:m08_starter.dev` (builds as given) |
+| 9 | Type invariants and models | `bazel run //learn/course/m09_types/starter:m09_starter.dev` |
+| 10 | A program from verified parts | `bazel run //learn/course/m10_capstone` |
 
-Edit the files in a module's `starter/` until its command prints nothing. Each module's solution is the crate at the module's root. `bazel build //learn/course/...` skips the starters, which are tagged `manual`.
+Edit the files in a module's `starter/` until its command prints nothing. The solution is the crate at the module's root. `bazel build //learn/course/...` skips the starters, which are tagged `manual`.
 
 To start an exercise over: `cp -r pristine/m03_contracts/starter/. m03_contracts/starter/`
 
