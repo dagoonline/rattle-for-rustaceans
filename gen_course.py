@@ -434,16 +434,13 @@ def module_html(n, m):
         note = f'<p class="note">{inline(ex["solution_note"])}</p>' if "solution_note" in ex else ""
         exb.append(f'<details><summary>Solution, as verified in <code>learn/course/{m["dir"]}/</code></summary>{note}{files(ex["solution"])}</details>')
     stage, what = _where[m["id"]]
-    return f'''<section class="band mod" id="{m["id"]}">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">{n}</div><div class="stg">{html.escape(stage)}</div></div>
-<div class="main">
-<h2><span class="vh">Module {n}: </span>{inline(m["title"])}</h2>
+    return f'''<section class="pane" id="{m["id"]}">
+<p class="kick">Module {n} · {html.escape(stage)}</p>
+<h2>{inline(m["title"])}</h2>
 <p class="you">You write {inline(what)}</p>
 {"".join(blocks)}
 <div class="ex">{"".join(exb)}</div>
-</div>
-</div>
+{pager(m["id"])}
 </section>'''
 
 
@@ -458,17 +455,23 @@ _num = {m["id"]: (i + 1, m) for i, m in enumerate(MODULES)}
 _where = {mid: (name, what) for name, rows in STAGES for mid, what in rows}
 assert sorted(x for _, rows in STAGES for x, _ in rows) == sorted(_num), "every module in exactly one stage"
 steps = "".join(
-    f'<div class="stage"><h2 class="sh">{html.escape(name)}</h2><ol class="mods">'
-    + "".join(
-        f'<li><a href="#{mid}"><span class="mn">{_num[mid][0]}</span><span class="mt">{inline(_num[mid][1]["title"])}</span>'
-        f'<span class="mw">You write {inline(what)}</span></a></li>'
-        for mid, what in rows
-    )
-    + "</ol></div>"
+    f'<p class="sg">{html.escape(name)}</p>'
+    + "".join(f'<a href="#{mid}"><span class="sn">{_num[mid][0]}</span>{inline(_num[mid][1]["title"])}</a>' for mid, _ in rows)
     for name, rows in STAGES
 )
+ORDER = [("setup", "Setup")] + [(m["id"], f'{i + 1}. {m["title"]}') for i, m in enumerate(MODULES)] + [("next", "Summary")]
+
+
+def pager(pid):
+    i = [x for x, _ in ORDER].index(pid)
+    prev = f'<a class="pg" href="#{ORDER[i - 1][0]}"><small>Previous</small>{inline(ORDER[i - 1][1])}</a>' if i else "<span></span>"
+    nxt = f'<a class="pg nx" href="#{ORDER[i + 1][0]}"><small>Next</small>{inline(ORDER[i + 1][1])}</a>' if i + 1 < len(ORDER) else ""
+    return f'<nav class="pager" aria-label="Previous and next">{prev}{nxt}</nav>'
+
+
 links = "".join(f'<a href="#{m["id"]}" title="{html.escape(m["title"])}">{i + 1}</a>' for i, m in enumerate(MODULES))
 body = "\n".join(module_html(i + 1, m) for i, m in enumerate(MODULES))
+pager_setup, pager_next = pager("setup"), pager("next")
 
 page = f'''<!DOCTYPE html>
 <html lang="en">
@@ -476,133 +479,91 @@ page = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rattle for Rust developers</title>
-<meta name="claude:search" content="A step-by-step course that teaches Rattle, a verified Rust-like language, to Rust developers. Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants, each with a worked example, a failing starter exercise, the real compiler output, hints and a verified solution. Dark plum page that opens with a code window and the build error it causes, then a syllabus of the ten modules in four stages; each module has a large rose number beside its text.">
+<meta name="claude:search" content="A step-by-step course that teaches Rattle, a verified Rust-like language, to Rust developers. Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants, each with a worked example, a failing starter exercise, the real compiler output, hints and a verified solution. Dark plum page with a syllabus sidebar; one module is shown at a time, with previous and next links, like a documentation site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 :root{{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d9cfe3;--dusk:#8f7aa8;--rose:#ff8fa3;--panel:#241628;--line:#3a2840}}
 :root[data-theme=light],:root[data-theme=dark]{{color-scheme:dark}}
 *{{box-sizing:border-box;min-width:0}}
-html{{scroll-padding-top:64px;scroll-behavior:smooth}}
-@media (prefers-reduced-motion:reduce){{html{{scroll-behavior:auto}}}}
-body{{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}}
-.band{{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}}
-.wrap{{max-width:1040px;margin:0 auto}}
-h1,h2{{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0 0 16px}}
-h1{{font-size:clamp(34px,5vw,52px)}}
-h2{{font-size:clamp(28px,3.6vw,40px)}}
-h3{{font:500 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 8px;color:var(--rose)}}
-p,li{{max-width:70ch;color:var(--soft)}}
+html{{scroll-padding-top:16px}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}}
 a{{color:var(--rose)}}
+h1,h2{{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.1;margin:0}}
+h2{{font-size:clamp(26px,3vw,34px);margin-bottom:6px}}
+h3{{font:500 19px/1.25 "Inter Tight",Inter,sans-serif;margin:0 0 6px;color:var(--rose)}}
+h3.sub{{color:#fff;font-size:18px;margin:22px 0 2px}}
+p,li{{color:var(--soft)}}
+p{{margin:10px 0}}
+ul,ol{{padding-left:1.3em;margin:10px 0}}
+li+li{{margin-top:4px}}
 code{{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}}
-p code,li code,summary code,.vs code{{background:#2e1d33;padding:1px 5px;border-radius:4px;color:#fff}}
-.hero{{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(8px,3vw,40px)}}
-@media(max-width:900px){{.hero{{grid-template-columns:minmax(0,1fr);min-height:0}}}}
-h1{{font-size:clamp(40px,6vw,72px);letter-spacing:-.01em}}
-.pic{{margin:0;display:grid;gap:14px}}
-.win,.term{{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 48px -20px #000}}
-.win{{background:#140b18;margin-right:clamp(0px,6%,48px)}}
-.term{{background:#1d0d16;margin-left:clamp(0px,6%,48px);margin-top:-4px}}
-.wh{{font:13px "JetBrains Mono",ui-monospace,monospace;color:var(--dusk);padding:9px 14px;background:#2a1a30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.term .wh{{background:#3a1d2a;color:#ffb3c1}}
-.pic pre{{background:transparent;padding:16px 18px}}
-.pic .win code{{font-size:clamp(14px,1.6vw,17px)}}
-.pic .term code{{color:#ffd5dd;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}}.pic .term pre{{padding-left:2.4em;text-indent:-1.4em}}
-.pic mark{{background:#5a2238;color:#fff;border-radius:4px;padding:1px 3px;box-shadow:0 0 0 1px var(--rose)}}
-.pic .e{{color:var(--rose);font-weight:600}}.pic b{{color:#fff;font-weight:400}}
-figcaption{{font-size:14px;color:var(--dusk)}}figcaption code{{color:#fff}}
-.sylband{{background:#140b18;border-block:1px solid var(--line)}}
-.mgrid{{display:grid;grid-template-columns:150px minmax(0,780px);gap:clamp(16px,3vw,40px);max-width:1040px}}
-.rail{{position:relative}}
-.big{{font:300 clamp(64px,8vw,112px)/.9 "Inter Tight",sans-serif;color:var(--rose)}}
-.stg{{font-size:14px;color:var(--dusk);margin-top:10px;font-weight:600}}
-.main>p,.main li{{max-width:none}}
-.you{{font-size:17px;color:#fff;margin:-6px 0 24px;padding-left:12px;border-left:2px solid var(--dusk)}}
-.vh{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-@media(max-width:760px){{.mgrid{{grid-template-columns:minmax(0,1fr)}}.rail{{display:flex;align-items:baseline;gap:14px}}.big{{font-size:56px}}.stg{{margin:0}}}}
-nav a[aria-current]{{background:var(--panel);color:var(--rose);box-shadow:inset 0 -2px 0 var(--rose)}}
-.lede{{font-size:18px;color:var(--soft)}}
-.syl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}}
-.stage{{background:var(--panel);border-radius:14px;padding:14px 12px 10px;border-top:3px solid var(--dusk)}}
-.stage:last-child{{border-top-color:var(--rose)}}
-h2.sh{{font:600 14px/1.3 Inter,sans-serif;color:var(--dusk);margin:0 0 6px 8px}}
-.mods{{list-style:none;margin:0;padding:0}}
-.mods a{{display:grid;grid-template-columns:2.2em minmax(0,1fr);column-gap:10px;align-items:baseline;padding:7px 8px;border-radius:8px;text-decoration:none;color:#fff;min-height:44px}}
-.mods a:hover,.mods a:focus-visible{{background:#33203a;outline:2px solid var(--rose);outline-offset:-2px}}
-.mn{{grid-row:span 2;font:500 22px/1 "Inter Tight",sans-serif;color:var(--rose)}}
-.mt{{font-weight:600;line-height:1.3}}
-.mw{{font-size:14px;color:var(--soft);line-height:1.35}}
-.mw code{{font-size:.85em;white-space:nowrap}}
-nav.toc{{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}}
-nav .scroll{{display:flex;gap:4px;align-items:center;padding-block:8px}}@media(min-width:1150px){{nav .scroll.band{{padding-inline:calc((100% - 1040px)/2)}}}}
-nav a{{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;text-decoration:none;color:var(--soft);border-radius:8px;font-weight:600}}
-nav a:hover,nav a:focus-visible{{background:var(--panel);color:#fff;outline:2px solid var(--rose)}}
-nav .lbl{{flex:none;color:var(--dusk);font-size:14px;padding-right:8px}}
-.setup{{background:var(--panel)}}
-.cols{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}}
-.mod{{border-top:1px solid var(--line)}}
-.num{{color:var(--dusk);font-size:14px;margin-bottom:4px}}
-.vs{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:8px 0 20px}}
-.vs>div{{background:var(--panel);border-radius:10px;padding:14px 16px}}
-.vs>div:last-child{{box-shadow:inset 3px 0 0 var(--rose)}}
-.vs b{{display:block;font-size:14px;color:var(--dusk);font-weight:600}}
-.vs p{{margin:4px 0 0}}
-.code,.out{{margin:14px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}}
-.ch,.oh{{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#2a1a30;padding:4px 6px 4px 12px;font-size:13px;color:var(--dusk)}}
-.oh{{background:#3a1d2a;color:var(--rose);padding:8px 12px}}
-pre{{margin:0;padding:14px 16px;overflow-x:auto;background:#140b18;line-height:1.5}}
-pre code{{font-size:13.5px;color:#f3edf7;overflow-wrap:normal;white-space:pre}}
+p code,li code,summary code,td code,small code{{background:#2e1d33;padding:1px 5px;border-radius:4px;color:#fff}}
+.top{{border-bottom:1px solid var(--line);padding:12px max(16px,3vw)}}
+.top .in{{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}}
+h1{{font-size:24px;font-weight:500}}
+h1 a{{color:#fff;text-decoration:none}}
+.top p{{margin:0;font-size:14px;color:var(--dusk)}}
+.shell{{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:0 max(16px,3vw)}}
+.side{{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:18px 0 24px;font-size:14px}}
+.side a{{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-radius:8px;color:var(--soft);text-decoration:none;line-height:1.3}}
+.side a:hover,.side a:focus-visible{{background:var(--panel);color:#fff;outline:none}}
+.side a[aria-current]{{background:var(--panel);color:#fff;box-shadow:inset 2px 0 0 var(--rose)}}
+.sn{{flex:none;width:1.6em;color:var(--rose);font-weight:600}}
+.sg{{margin:14px 10px 4px;font-size:12.5px;font-weight:600;color:var(--dusk)}}
+.mbar{{display:none}}
+main{{padding:22px 0 40px;max-width:820px}}
+.pane+.pane{{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}}
+.js .pane+.pane{{border:0;margin:0;padding:0}}
+.kick{{margin:0 0 4px;font-size:13px;color:var(--dusk);font-weight:600}}
+.you{{margin:0 0 14px;color:#fff}}
+.code,.out{{margin:12px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}}
+.ch,.oh{{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#2a1a30;padding:3px 6px 3px 12px;font-size:13px;color:var(--dusk)}}
+.oh{{background:#3a1d2a;color:var(--rose);padding:7px 12px}}
+pre{{margin:0;padding:12px 14px;overflow:auto;max-height:26em;background:#140b18;line-height:1.45}}
+pre code{{font-size:13px;color:#f3edf7;overflow-wrap:normal;white-space:pre}}
 .out pre{{background:#1d0d16}}
 .out pre code{{color:#ffd5dd}}
-.cp{{font:600 13px Inter,sans-serif;color:#fff;background:transparent;border:1px solid var(--line);border-radius:6px;min-height:36px;min-width:64px;cursor:pointer}}
+.cp{{font:600 13px Inter,sans-serif;color:#fff;background:transparent;border:1px solid var(--line);border-radius:6px;min-height:32px;min-width:60px;cursor:pointer}}
 .cp:hover,.cp:focus-visible{{border-color:var(--rose);outline:none}}
-.ex{{background:var(--panel);border-radius:14px;padding:clamp(16px,2.5vw,28px);margin-top:28px}}
-.goal{{font-size:18px;color:#fff;margin-top:0}}
+.ex{{background:var(--panel);border-radius:12px;padding:16px clamp(14px,2vw,22px);margin-top:22px}}
+.goal{{font-size:17px;color:#fff;margin-top:0}}
 .note{{font-size:14px;color:var(--dusk)}}
-.done{{background:#2e1d33;border-radius:8px;padding:10px 14px;color:#fff}}
-h3.sub{{color:#fff;font-size:19px;margin:28px 0 4px}}
-details{{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:#1f1224}}
+.done{{background:#2e1d33;border-radius:8px;padding:8px 12px;color:#fff}}
+details{{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#1f1224}}
 summary{{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:#fff}}
 summary:focus-visible{{outline:2px solid var(--rose);border-radius:6px}}
-details[open]{{padding-bottom:12px}}
-.end{{background:var(--panel)}}
-table{{border-collapse:collapse;width:100%;font-size:15px}}
-th,td{{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}}
+details[open]{{padding-bottom:10px}}
+table{{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}}
+th,td{{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}}
 th{{color:var(--dusk);font-weight:600}}
 td:first-child{{color:#fff}}
-@media(max-width:600px){{table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;padding-block:10px}}.stack td{{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}}.stack td::before{{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dusk)}}}}
+.pager{{display:flex;justify-content:space-between;gap:12px;margin-top:28px}}
+.pg{{display:grid;padding:10px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:#fff;font-weight:600;min-height:44px;max-width:48%}}
+.pg small{{font-weight:400;color:var(--dusk);font-size:12.5px}}
+.pg.nx{{text-align:right;margin-left:auto}}
+.pg:hover,.pg:focus-visible{{border-color:var(--rose);outline:none}}
+@media(max-width:900px){{
+.shell{{grid-template-columns:minmax(0,1fr)}}
+.side{{display:none}}
+.mbar{{display:flex;position:sticky;top:0;z-index:5;gap:2px;overflow-x:auto;background:rgba(26,15,31,.96);border-bottom:1px solid var(--line);padding:4px max(16px,3vw)}}
+.mbar a{{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0 8px;color:var(--soft);text-decoration:none;font-weight:600;border-radius:8px}}
+.mbar a[aria-current]{{color:var(--rose);background:var(--panel)}}
+html{{scroll-padding-top:64px}}
+main{{padding-top:16px}}
+}}
+@media(max-width:600px){{table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;padding-block:8px}}.stack td{{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}}.stack td::before{{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dusk)}}}}
 </style>
 <script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script>
 </head>
 <body>
-<header class="band">
-<div class="wrap hero">
-<div>
-<h1>Rattle for Rust developers</h1>
-<p class="lede">This course teaches Rattle to Rust programmers in ten modules. Each module ends with an exercise: a crate that does not build until you fix it.</p>
-<p>The exercises are at <a href="https://github.com/dagoonline/rattle-for-rustaceans">github.com/dagoonline/rattle-for-rustaceans</a>. The compiler output on this page comes from real builds, and every solution has been verified. The course is not affiliated with Anthropic.</p>
-</div>
-<figure class="pic">
-<div class="win"><div class="wh">src/lib.rt</div><pre><code>#[total]
-pub fn average(a: u8, b: u8) -&gt; u8 {{
-    <mark>(a + b)</mark> / 2
-}}</code></pre></div>
-<div class="term"><div class="wh">$ bazel run //learn/course/m02_obligations/starter:m02_starter.dev</div><pre><code><span class="e">error:</span> `average` has goals that its tactic doesn't prove
-    goal overflow_add-result, line …: <b>(args.a + args.b) &lt; (2 ^ 8)</b>
-      -- The hypotheses hold, and the goal fails, …
-         at `known.args.a` = <b>`255`</b></code></pre></div>
-<figcaption>In module 2, the build rejects <code>(a + b) / 2</code> on <code>u8</code> because the sum overflows when <code>a = 255</code>.</figcaption>
-</figure>
-</div>
-</header>
-<section class="band sylband" aria-label="Syllabus">
-<div class="wrap"><div class="syl">{steps}</div></div>
-</section>
-<nav class="toc" aria-label="Modules"><div class="scroll band" style="padding-block:0"><span class="lbl">Modules</span><a href="#setup">Setup</a>{links}<a href="#next">Summary</a></div></nav>
-<section class="band setup" id="setup">
-<div class="wrap mgrid">
-<div class="rail"><div class="stg">Before module 1</div></div>
-<div class="main">
+<header class="top"><div class="in"><h1><a href="#setup">Rattle for Rust developers</a></h1><p>Ten modules, each ending with an exercise. <a href="https://github.com/dagoonline/rattle-for-rustaceans">Exercises on GitHub</a>. Not affiliated with Anthropic.</p></div></header>
+<nav class="mbar" aria-label="Modules"><a href="#setup">Setup</a>{links}<a href="#next">Summary</a></nav>
+<div class="shell">
+<nav class="side" aria-label="Syllabus"><a href="#setup">Setup</a>{steps}<p class="sg">Wrap-up</p><a href="#next">Summary</a></nav>
+<main>
+<section class="pane" id="setup">
+<p class="kick">Before module 1</p>
 <h2>Setup</h2>
 
 <p>You need the Rattle compiler, built from source. Follow <a href="https://github.com/anthropics/rattle/tree/main/rattle#getting-started">Getting started</a> in the Rattle repository. The course was verified at commit <code>3237c14</code>.</p>
@@ -618,14 +579,11 @@ pub fn average(a: u8, b: u8) -&gt; u8 {{
 {cmd("bazel build //learn/course/...                                  # every solution, fully verified" + chr(10) + "bazel run //learn/course/m03_contracts/starter:m03_starter.dev    # one exercise, fast recheck" + chr(10) + "bazel build //learn/course/m03_contracts/starter:m03_starter      # the same, fully verified")}
 <p>Each exercise is a starter crate that fails to build. Edit the files under <code>starter/</code> and rerun its <code>.dev</code> command, which takes about a second, until it prints nothing.</p>
 
-</div>
-</div>
+{pager_setup}
 </section>
 {body}
-<section class="band end" id="next">
-<div class="wrap mgrid">
-<div class="rail"><div class="stg">After module 10</div></div>
-<div class="main">
+<section class="pane" id="next">
+<p class="kick">After module 10</p>
 <h2>Summary</h2>
 <table class="stack"><thead><tr><th>Idea</th><th>Rust</th><th>Rattle</th><th>Module</th></tr></thead><tbody>
 <tr><td>Panics and termination</td><td>Any function may panic or loop</td><td><code>#[total]</code>: proved never to panic and always to return</td><td>2</td></tr>
@@ -641,14 +599,23 @@ pub fn average(a: u8, b: u8) -&gt; u8 {{
 </tbody></table>
 <p>To go further, read these in the Rattle repository: <code>tests/programs/cat</code> has contracts about IO, <code>examples/exprc</code> is a verified compiler, and <code>docs/REFERENCE.md</code> has the full rules.</p>
 <p class="note">Rattle is an unmaintained research preview with known soundness holes, listed in <code>docs/THREAT_MODEL.md</code>.</p>
-</div>
-</div>
+{pager_next}
 </section>
+</main>
+</div>
 <script>{{
-const navl=[...document.querySelectorAll('nav.toc a[href^="#"]')];
-const byId=new Map(navl.map(a=>[a.getAttribute('href').slice(1),a]));
-const spy=new IntersectionObserver(es=>{{for(const e of es)if(e.isIntersecting){{navl.forEach(a=>a.removeAttribute('aria-current'));const a=byId.get(e.target.id);if(a){{a.setAttribute('aria-current','location');a.scrollIntoView({{block:'nearest',inline:'nearest'}})}}}}}},{{rootMargin:'-30% 0px -60% 0px'}});
-for(const id of byId.keys()){{const el=document.getElementById(id);if(el)spy.observe(el)}}
+document.documentElement.classList.add('js');
+const panes=[...document.querySelectorAll('.pane')];
+const navs=[...document.querySelectorAll('.side a,.mbar a')];
+function show(){{
+  const t=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const pane=(t&&t.closest('.pane'))||panes[0];
+  for(const p of panes)p.hidden=p!==pane;
+  for(const a of navs){{if(a.getAttribute('href')==='#'+pane.id){{a.setAttribute('aria-current','page');a.scrollIntoView({{block:'nearest',inline:'nearest'}})}}else a.removeAttribute('aria-current')}}
+  if(t&&t!==pane)t.scrollIntoView();else window.scrollTo(0,0);
+}}
+addEventListener('hashchange',show);show();
+addEventListener('load',()=>setTimeout(show,0));
 }}</script>
 <script>
 {{

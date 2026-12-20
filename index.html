@@ -4,133 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rattle for Rust developers</title>
-<meta name="claude:search" content="A step-by-step course that teaches Rattle, a verified Rust-like language, to Rust developers. Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants, each with a worked example, a failing starter exercise, the real compiler output, hints and a verified solution. Dark plum page that opens with a code window and the build error it causes, then a syllabus of the ten modules in four stages; each module has a large rose number beside its text.">
+<meta name="claude:search" content="A step-by-step course that teaches Rattle, a verified Rust-like language, to Rust developers. Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants, each with a worked example, a failing starter exercise, the real compiler output, hints and a verified solution. Dark plum page with a syllabus sidebar; one module is shown at a time, with previous and next links, like a documentation site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d9cfe3;--dusk:#8f7aa8;--rose:#ff8fa3;--panel:#241628;--line:#3a2840}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1040px;margin:0 auto}
-h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0 0 16px}
-h1{font-size:clamp(34px,5vw,52px)}
-h2{font-size:clamp(28px,3.6vw,40px)}
-h3{font:500 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 8px;color:var(--rose)}
-p,li{max-width:70ch;color:var(--soft)}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--rose)}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+h3{font:500 19px/1.25 "Inter Tight",Inter,sans-serif;margin:0 0 6px;color:var(--rose)}
+h3.sub{color:#fff;font-size:18px;margin:22px 0 2px}
+p,li{color:var(--soft)}
+p{margin:10px 0}
+ul,ol{padding-left:1.3em;margin:10px 0}
+li+li{margin-top:4px}
 code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
-p code,li code,summary code,.vs code{background:#2e1d33;padding:1px 5px;border-radius:4px;color:#fff}
-.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(8px,3vw,40px)}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}}
-h1{font-size:clamp(40px,6vw,72px);letter-spacing:-.01em}
-.pic{margin:0;display:grid;gap:14px}
-.win,.term{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 48px -20px #000}
-.win{background:#140b18;margin-right:clamp(0px,6%,48px)}
-.term{background:#1d0d16;margin-left:clamp(0px,6%,48px);margin-top:-4px}
-.wh{font:13px "JetBrains Mono",ui-monospace,monospace;color:var(--dusk);padding:9px 14px;background:#2a1a30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.term .wh{background:#3a1d2a;color:#ffb3c1}
-.pic pre{background:transparent;padding:16px 18px}
-.pic .win code{font-size:clamp(14px,1.6vw,17px)}
-.pic .term code{color:#ffd5dd;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.pic .term pre{padding-left:2.4em;text-indent:-1.4em}
-.pic mark{background:#5a2238;color:#fff;border-radius:4px;padding:1px 3px;box-shadow:0 0 0 1px var(--rose)}
-.pic .e{color:var(--rose);font-weight:600}.pic b{color:#fff;font-weight:400}
-figcaption{font-size:14px;color:var(--dusk)}figcaption code{color:#fff}
-.sylband{background:#140b18;border-block:1px solid var(--line)}
-.mgrid{display:grid;grid-template-columns:150px minmax(0,780px);gap:clamp(16px,3vw,40px);max-width:1040px}
-.rail{position:relative}
-.big{font:300 clamp(64px,8vw,112px)/.9 "Inter Tight",sans-serif;color:var(--rose)}
-.stg{font-size:14px;color:var(--dusk);margin-top:10px;font-weight:600}
-.main>p,.main li{max-width:none}
-.you{font-size:17px;color:#fff;margin:-6px 0 24px;padding-left:12px;border-left:2px solid var(--dusk)}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){.mgrid{grid-template-columns:minmax(0,1fr)}.rail{display:flex;align-items:baseline;gap:14px}.big{font-size:56px}.stg{margin:0}}
-nav a[aria-current]{background:var(--panel);color:var(--rose);box-shadow:inset 0 -2px 0 var(--rose)}
-.lede{font-size:18px;color:var(--soft)}
-.syl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
-.stage{background:var(--panel);border-radius:14px;padding:14px 12px 10px;border-top:3px solid var(--dusk)}
-.stage:last-child{border-top-color:var(--rose)}
-h2.sh{font:600 14px/1.3 Inter,sans-serif;color:var(--dusk);margin:0 0 6px 8px}
-.mods{list-style:none;margin:0;padding:0}
-.mods a{display:grid;grid-template-columns:2.2em minmax(0,1fr);column-gap:10px;align-items:baseline;padding:7px 8px;border-radius:8px;text-decoration:none;color:#fff;min-height:44px}
-.mods a:hover,.mods a:focus-visible{background:#33203a;outline:2px solid var(--rose);outline-offset:-2px}
-.mn{grid-row:span 2;font:500 22px/1 "Inter Tight",sans-serif;color:var(--rose)}
-.mt{font-weight:600;line-height:1.3}
-.mw{font-size:14px;color:var(--soft);line-height:1.35}
-.mw code{font-size:.85em;white-space:nowrap}
-nav.toc{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-nav .scroll{display:flex;gap:4px;align-items:center;padding-block:8px}@media(min-width:1150px){nav .scroll.band{padding-inline:calc((100% - 1040px)/2)}}
-nav a{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;text-decoration:none;color:var(--soft);border-radius:8px;font-weight:600}
-nav a:hover,nav a:focus-visible{background:var(--panel);color:#fff;outline:2px solid var(--rose)}
-nav .lbl{flex:none;color:var(--dusk);font-size:14px;padding-right:8px}
-.setup{background:var(--panel)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
-.mod{border-top:1px solid var(--line)}
-.num{color:var(--dusk);font-size:14px;margin-bottom:4px}
-.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:8px 0 20px}
-.vs>div{background:var(--panel);border-radius:10px;padding:14px 16px}
-.vs>div:last-child{box-shadow:inset 3px 0 0 var(--rose)}
-.vs b{display:block;font-size:14px;color:var(--dusk);font-weight:600}
-.vs p{margin:4px 0 0}
-.code,.out{margin:14px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
-.ch,.oh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#2a1a30;padding:4px 6px 4px 12px;font-size:13px;color:var(--dusk)}
-.oh{background:#3a1d2a;color:var(--rose);padding:8px 12px}
-pre{margin:0;padding:14px 16px;overflow-x:auto;background:#140b18;line-height:1.5}
-pre code{font-size:13.5px;color:#f3edf7;overflow-wrap:normal;white-space:pre}
+p code,li code,summary code,td code,small code{background:#2e1d33;padding:1px 5px;border-radius:4px;color:#fff}
+.top{border-bottom:1px solid var(--line);padding:12px max(16px,3vw)}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+h1{font-size:24px;font-weight:500}
+h1 a{color:#fff;text-decoration:none}
+.top p{margin:0;font-size:14px;color:var(--dusk)}
+.shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:0 max(16px,3vw)}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:18px 0 24px;font-size:14px}
+.side a{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-radius:8px;color:var(--soft);text-decoration:none;line-height:1.3}
+.side a:hover,.side a:focus-visible{background:var(--panel);color:#fff;outline:none}
+.side a[aria-current]{background:var(--panel);color:#fff;box-shadow:inset 2px 0 0 var(--rose)}
+.sn{flex:none;width:1.6em;color:var(--rose);font-weight:600}
+.sg{margin:14px 10px 4px;font-size:12.5px;font-weight:600;color:var(--dusk)}
+.mbar{display:none}
+main{padding:22px 0 40px;max-width:820px}
+.pane+.pane{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
+.js .pane+.pane{border:0;margin:0;padding:0}
+.kick{margin:0 0 4px;font-size:13px;color:var(--dusk);font-weight:600}
+.you{margin:0 0 14px;color:#fff}
+.code,.out{margin:12px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.ch,.oh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#2a1a30;padding:3px 6px 3px 12px;font-size:13px;color:var(--dusk)}
+.oh{background:#3a1d2a;color:var(--rose);padding:7px 12px}
+pre{margin:0;padding:12px 14px;overflow:auto;max-height:26em;background:#140b18;line-height:1.45}
+pre code{font-size:13px;color:#f3edf7;overflow-wrap:normal;white-space:pre}
 .out pre{background:#1d0d16}
 .out pre code{color:#ffd5dd}
-.cp{font:600 13px Inter,sans-serif;color:#fff;background:transparent;border:1px solid var(--line);border-radius:6px;min-height:36px;min-width:64px;cursor:pointer}
+.cp{font:600 13px Inter,sans-serif;color:#fff;background:transparent;border:1px solid var(--line);border-radius:6px;min-height:32px;min-width:60px;cursor:pointer}
 .cp:hover,.cp:focus-visible{border-color:var(--rose);outline:none}
-.ex{background:var(--panel);border-radius:14px;padding:clamp(16px,2.5vw,28px);margin-top:28px}
-.goal{font-size:18px;color:#fff;margin-top:0}
+.ex{background:var(--panel);border-radius:12px;padding:16px clamp(14px,2vw,22px);margin-top:22px}
+.goal{font-size:17px;color:#fff;margin-top:0}
 .note{font-size:14px;color:var(--dusk)}
-.done{background:#2e1d33;border-radius:8px;padding:10px 14px;color:#fff}
-h3.sub{color:#fff;font-size:19px;margin:28px 0 4px}
-details{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:#1f1224}
+.done{background:#2e1d33;border-radius:8px;padding:8px 12px;color:#fff}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#1f1224}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:#fff}
 summary:focus-visible{outline:2px solid var(--rose);border-radius:6px}
-details[open]{padding-bottom:12px}
-.end{background:var(--panel)}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+details[open]{padding-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
 th{color:var(--dusk);font-weight:600}
 td:first-child{color:#fff}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dusk)}}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+.pg{display:grid;padding:10px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:#fff;font-weight:600;min-height:44px;max-width:48%}
+.pg small{font-weight:400;color:var(--dusk);font-size:12.5px}
+.pg.nx{text-align:right;margin-left:auto}
+.pg:hover,.pg:focus-visible{border-color:var(--rose);outline:none}
+@media(max-width:900px){
+.shell{grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.mbar{display:flex;position:sticky;top:0;z-index:5;gap:2px;overflow-x:auto;background:rgba(26,15,31,.96);border-bottom:1px solid var(--line);padding:4px max(16px,3vw)}
+.mbar a{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0 8px;color:var(--soft);text-decoration:none;font-weight:600;border-radius:8px}
+.mbar a[aria-current]{color:var(--rose);background:var(--panel)}
+html{scroll-padding-top:64px}
+main{padding-top:16px}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dusk)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band">
-<div class="wrap hero">
-<div>
-<h1>Rattle for Rust developers</h1>
-<p class="lede">This course teaches Rattle to Rust programmers in ten modules. Each module ends with an exercise: a crate that does not build until you fix it.</p>
-<p>The exercises are at <a href="https://github.com/dagoonline/rattle-for-rustaceans">github.com/dagoonline/rattle-for-rustaceans</a>. The compiler output on this page comes from real builds, and every solution has been verified. The course is not affiliated with Anthropic.</p>
-</div>
-<figure class="pic">
-<div class="win"><div class="wh">src/lib.rt</div><pre><code>#[total]
-pub fn average(a: u8, b: u8) -&gt; u8 {
-    <mark>(a + b)</mark> / 2
-}</code></pre></div>
-<div class="term"><div class="wh">$ bazel run //learn/course/m02_obligations/starter:m02_starter.dev</div><pre><code><span class="e">error:</span> `average` has goals that its tactic doesn't prove
-    goal overflow_add-result, line …: <b>(args.a + args.b) &lt; (2 ^ 8)</b>
-      -- The hypotheses hold, and the goal fails, …
-         at `known.args.a` = <b>`255`</b></code></pre></div>
-<figcaption>In module 2, the build rejects <code>(a + b) / 2</code> on <code>u8</code> because the sum overflows when <code>a = 255</code>.</figcaption>
-</figure>
-</div>
-</header>
-<section class="band sylband" aria-label="Syllabus">
-<div class="wrap"><div class="syl"><div class="stage"><h2 class="sh">Checked by the build</h2><ol class="mods"><li><a href="#m1"><span class="mn">1</span><span class="mt">Rust code in Rattle</span><span class="mw">You write nothing new: plain Rust</span></a></li><li><a href="#m2"><span class="mn">2</span><span class="mt">Operators are goals, and types are linear</span><span class="mw">You write arithmetic that can&#x27;t overflow, <code>#[derive(Drop)]</code></span></a></li></ol></div><div class="stage"><h2 class="sh">Stating behaviour</h2><ol class="mods"><li><a href="#m3"><span class="mn">3</span><span class="mt">Contracts</span><span class="mw">You write <code>ensures</code> and a spec</span></a></li><li><a href="#m4"><span class="mn">4</span><span class="mt">Preconditions and callers</span><span class="mw">You write <code>requires</code></span></a></li><li><a href="#m5"><span class="mn">5</span><span class="mt">Mutable references</span><span class="mw">You write <code>.old</code> and <code>.new</code></span></a></li></ol></div><div class="stage"><h2 class="sh">Writing proofs</h2><ol class="mods"><li><a href="#m6"><span class="mn">6</span><span class="mt">Loop invariants and measures</span><span class="mw">You write what each loop keeps true, and why it ends</span></a></li><li><a href="#m7"><span class="mn">7</span><span class="mt">Lemmas by induction</span><span class="mw">You write proofs by cases over lists</span></a></li></ol></div><div class="stage"><h2 class="sh">Specs and programs</h2><ol class="mods"><li><a href="#m8"><span class="mn">8</span><span class="mt">Contracts that prove too little</span><span class="mw">You write contracts strong enough to catch bugs</span></a></li><li><a href="#m9"><span class="mn">9</span><span class="mt">Type invariants and models</span><span class="mw">You write a <code>ghost</code> invariant and a model</span></a></li><li><a href="#m10"><span class="mn">10</span><span class="mt">A program from verified parts</span><span class="mw">You write a Rust <code>main</code> on verified crates</span></a></li></ol></div></div></div>
-</section>
-<nav class="toc" aria-label="Modules"><div class="scroll band" style="padding-block:0"><span class="lbl">Modules</span><a href="#setup">Setup</a><a href="#m1" title="Rust code in Rattle">1</a><a href="#m2" title="Operators are goals, and types are linear">2</a><a href="#m3" title="Contracts">3</a><a href="#m4" title="Preconditions and callers">4</a><a href="#m5" title="Mutable references">5</a><a href="#m6" title="Loop invariants and measures">6</a><a href="#m7" title="Lemmas by induction">7</a><a href="#m8" title="Contracts that prove too little">8</a><a href="#m9" title="Type invariants and models">9</a><a href="#m10" title="A program from verified parts">10</a><a href="#next">Summary</a></div></nav>
-<section class="band setup" id="setup">
-<div class="wrap mgrid">
-<div class="rail"><div class="stg">Before module 1</div></div>
-<div class="main">
+<header class="top"><div class="in"><h1><a href="#setup">Rattle for Rust developers</a></h1><p>Ten modules, each ending with an exercise. <a href="https://github.com/dagoonline/rattle-for-rustaceans">Exercises on GitHub</a>. Not affiliated with Anthropic.</p></div></header>
+<nav class="mbar" aria-label="Modules"><a href="#setup">Setup</a><a href="#m1" title="Rust code in Rattle">1</a><a href="#m2" title="Operators are goals, and types are linear">2</a><a href="#m3" title="Contracts">3</a><a href="#m4" title="Preconditions and callers">4</a><a href="#m5" title="Mutable references">5</a><a href="#m6" title="Loop invariants and measures">6</a><a href="#m7" title="Lemmas by induction">7</a><a href="#m8" title="Contracts that prove too little">8</a><a href="#m9" title="Type invariants and models">9</a><a href="#m10" title="A program from verified parts">10</a><a href="#next">Summary</a></nav>
+<div class="shell">
+<nav class="side" aria-label="Syllabus"><a href="#setup">Setup</a><p class="sg">Checked by the build</p><a href="#m1"><span class="sn">1</span>Rust code in Rattle</a><a href="#m2"><span class="sn">2</span>Operators are goals, and types are linear</a><p class="sg">Stating behaviour</p><a href="#m3"><span class="sn">3</span>Contracts</a><a href="#m4"><span class="sn">4</span>Preconditions and callers</a><a href="#m5"><span class="sn">5</span>Mutable references</a><p class="sg">Writing proofs</p><a href="#m6"><span class="sn">6</span>Loop invariants and measures</a><a href="#m7"><span class="sn">7</span>Lemmas by induction</a><p class="sg">Specs and programs</p><a href="#m8"><span class="sn">8</span>Contracts that prove too little</a><a href="#m9"><span class="sn">9</span>Type invariants and models</a><a href="#m10"><span class="sn">10</span>A program from verified parts</a><p class="sg">Wrap-up</p><a href="#next">Summary</a></nav>
+<main>
+<section class="pane" id="setup">
+<p class="kick">Before module 1</p>
 <h2>Setup</h2>
 
 <p>You need the Rattle compiler, built from source. Follow <a href="https://github.com/anthropics/rattle/tree/main/rattle#getting-started">Getting started</a> in the Rattle repository. The course was verified at commit <code>3237c14</code>.</p>
@@ -150,14 +108,11 @@ bazel run //learn/course/m03_contracts/starter:m03_starter.dev    # one exercise
 bazel build //learn/course/m03_contracts/starter:m03_starter      # the same, fully verified</code></pre></div>
 <p>Each exercise is a starter crate that fails to build. Edit the files under <code>starter/</code> and rerun its <code>.dev</code> command, which takes about a second, until it prints nothing.</p>
 
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><span></span><a class="pg nx" href="#m1"><small>Next</small>1. Rust code in Rattle</a></nav>
 </section>
-<section class="band mod" id="m1">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">1</div><div class="stg">Checked by the build</div></div>
-<div class="main">
-<h2><span class="vh">Module 1: </span>Rust code in Rattle</h2>
+<section class="pane" id="m1">
+<p class="kick">Module 1 · Checked by the build</p>
+<h2>Rust code in Rattle</h2>
 <p class="you">You write nothing new: plain Rust</p>
 <p>A <code>.rs</code> file, or a module with <code>#![dialect(Rust)]</code>, follows Rust&#x27;s rules. Overflow and bad indices panic, and every type can be dropped. The build proves that this code is memory safe, including the standard library code it calls. It can still panic, loop or give a wrong answer.</p><div class="code"><div class="ch"><span>m01_dialect/src/main.rs</span><button class="cp" type="button">Copy</button></div><pre><code>// Plain Rust. A `.rs` file is in the Rust dialect: overflow and bad indices panic,
 // every type can be dropped, and no contracts are allowed. Rattle still proves it memory safe.
@@ -207,14 +162,11 @@ pub fn tenth(words: &amp;[u32]) -&gt; u32 {
 pub fn tenth(words: &amp;[u32]) -&gt; u32 {
     if words.len() &gt; 10 { words[10] } else { 0 }
 }</code></pre></div></details></div>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#setup"><small>Previous</small>Setup</a><a class="pg nx" href="#m2"><small>Next</small>2. Operators are goals, and types are linear</a></nav>
 </section>
-<section class="band mod" id="m2">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">2</div><div class="stg">Checked by the build</div></div>
-<div class="main">
-<h2><span class="vh">Module 2: </span>Operators are goals, and types are linear</h2>
+<section class="pane" id="m2">
+<p class="kick">Module 2 · Checked by the build</p>
+<h2>Operators are goals, and types are linear</h2>
 <p class="you">You write arithmetic that can&#x27;t overflow, <code>#[derive(Drop)]</code></p>
 <p>From here on the code is plain Rattle, in <code>.rt</code> files. Arithmetic, indexing and <code>as</code> casts have no run-time checks. Each one is a goal: a fact the build must prove, such as that <code>a + b</code> does not overflow. The default tactic proves most goals that hold. When it fails, the build prints the goal and usually a counterexample.</p><p>In a counterexample, <code>known.args.a = 255</code> means the goal fails when the parameter <code>a</code> is 255.</p><h3 class="sub">Linear types</h3><p>A Rust value is used at most once and dropped if unused. A Rattle value must be used exactly once: moved into a function, returned, stored, or destructured by a pattern that names every field. Leaving it unused is an error. <code>#[derive(Drop)]</code> gives a type Rust&#x27;s behaviour, and <code>Copy</code> types can also be duplicated.</p><div class="code"><div class="ch"><span>Two ways to use up a linear value (both build)</span><button class="cp" type="button">Copy</button></div><pre><code>pub struct Reading {
     pub value: u8,
@@ -284,14 +236,11 @@ pub fn discard(r: Reading) -&gt; u8 {
     let v = r.value;
     v
 }</code></pre></div></details></div>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#m1"><small>Previous</small>1. Rust code in Rattle</a><a class="pg nx" href="#m3"><small>Next</small>3. Contracts</a></nav>
 </section>
-<section class="band mod" id="m3">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">3</div><div class="stg">Stating behaviour</div></div>
-<div class="main">
-<h2><span class="vh">Module 3: </span>Contracts</h2>
+<section class="pane" id="m3">
+<p class="kick">Module 3 · Stating behaviour</p>
+<h2>Contracts</h2>
 <p class="you">You write <code>ensures</code> and a spec</p>
 <p><code>ensures</code> states what a function returns, and the build checks it for every input. <code>result</code> is the return value. <code>specs.larger</code> is defined in <code>specs/Lib.antt</code>.</p><div class="code"><div class="ch"><span>src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>#[total]
 pub fn max(x: u8, y: u8) -&gt; u8
@@ -350,14 +299,11 @@ pub fn clamp(x: u8, lo: u8, hi: u8) -&gt; u8
         x
     }
 }</code></pre></div></details></div>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#m2"><small>Previous</small>2. Operators are goals, and types are linear</a><a class="pg nx" href="#m4"><small>Next</small>4. Preconditions and callers</a></nav>
 </section>
-<section class="band mod" id="m4">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">4</div><div class="stg">Stating behaviour</div></div>
-<div class="main">
-<h2><span class="vh">Module 4: </span>Preconditions and callers</h2>
+<section class="pane" id="m4">
+<p class="kick">Module 4 · Stating behaviour</p>
+<h2>Preconditions and callers</h2>
 <p class="you">You write <code>requires</code></p>
 <p><code>xs[i]</code> is a goal. <code>requires { i &lt; length xs.now }</code> moves it to the callers, which must prove it at each call. Nothing is checked at run time. A caller sees the contract of <code>get</code>, not its body.</p><p>In the starter, <code>#![targets(&quot;x86_64-linux&quot;)]</code> fixes <code>usize</code> at 64 bits. <code>xs.now</code> is the slice behind the reference, as a list. <code>length</code> and <code>item_at</code> work on lists, and <code>ghost { .. }</code> imports them for clauses.</p>
 <div class="ex"><h3>Exercise 4</h3><p class="goal">Give <code>get</code> a precondition and make <code>first_or</code> meet it.</p><ol><li>Add a <code>requires</code> clause to <code>get</code> from which the index goal follows.</li><li>Change <code>first_or</code> so that it calls <code>get</code> only on a non-empty slice.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m04_requires/starter:m04_starter.dev</code></pre></div><p class="done">The exercise is complete when the <code>.dev</code> command prints nothing and <code>get</code> still has no run-time check.</p><div class="code"><div class="ch"><span>m04_requires/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 4.
@@ -403,14 +349,11 @@ pub fn first_or(xs: &amp;[u32], default: u32) -&gt; u32
 {
     if xs.len() &gt; 0 { get(xs, 0) } else { default }
 }</code></pre></div></details></div>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#m3"><small>Previous</small>3. Contracts</a><a class="pg nx" href="#m5"><small>Next</small>5. Mutable references</a></nav>
 </section>
-<section class="band mod" id="m5">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">5</div><div class="stg">Stating behaviour</div></div>
-<div class="main">
-<h2><span class="vh">Module 5: </span>Mutable references</h2>
+<section class="pane" id="m5">
+<p class="kick">Module 5 · Stating behaviour</p>
+<h2>Mutable references</h2>
 <p class="you">You write <code>.old</code> and <code>.new</code></p>
 <p>For a <code>&amp;mut</code> parameter <code>x</code>, a clause can use <code>x.old</code>, the value on entry, and <code>x.new</code>, the value when the borrow ends. This works because the borrow checker rules out aliasing. Raw pointers need manual proofs; see <code>docs/BY_HAND.md</code> in the Rattle repository.</p>
 <div class="ex"><h3>Exercise 5</h3><p class="goal">Fix <code>swap</code>, then make <code>bump</code> stop at 255 and give it a contract.</p><ol><li>The contract of <code>swap</code> is correct. Fix the body.</li><li>Make <code>bump</code> leave 255 unchanged, and add an <code>ensures</code> clause for <code>c.new</code>.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m05_mut/starter:m05_starter.dev</code></pre></div><p class="done">The exercise is complete when the <code>.dev</code> command prints nothing and <code>bump</code> has an <code>ensures</code> clause.</p><div class="code"><div class="ch"><span>m05_mut/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 5.
@@ -453,14 +396,11 @@ pub fn bump(c: &amp;mut u8)
         *c += 1;
     }
 }</code></pre></div></details></div>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#m4"><small>Previous</small>4. Preconditions and callers</a><a class="pg nx" href="#m6"><small>Next</small>6. Loop invariants and measures</a></nav>
 </section>
-<section class="band mod" id="m6">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">6</div><div class="stg">Writing proofs</div></div>
-<div class="main">
-<h2><span class="vh">Module 6: </span>Loop invariants and measures</h2>
+<section class="pane" id="m6">
+<p class="kick">Module 6 · Writing proofs</p>
+<h2>Loop invariants and measures</h2>
 <p class="you">You write what each loop keeps true, and why it ends</p>
 <p>A loop needs an invariant: a fact that holds at the start of every iteration. In a <code>#[total]</code> function, a <code>while</code> loop also needs a measure, a number that decreases each iteration. <code>for</code> loops over slices do not. Both go in <code>proofs/Invariants.antt</code>.</p><p>The spec defines <code>occurrences</code> by cases on the list. <code>[]</code> is the empty list, and <code>x ∷ rest</code> has first element <code>x</code>. <code>eqb x key</code> is <code>x == key</code>.</p><div class="code"><div class="ch"><span>m06_loops/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 6. The code and contracts are right; the proofs are not.
 // 1. `count_equal`: its invariant forgets something, so `count += 1` may overflow. Add a bound.
@@ -625,14 +565,11 @@ pub ruleset default_tactic = (auto, append-nil, append_assoc)
 
 pub find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}
 find-returns-clause-miss known _ i found = grind (elements, known.loop-i.invariant i)</code></pre></div></details></div>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#m5"><small>Previous</small>5. Mutable references</a><a class="pg nx" href="#m7"><small>Next</small>7. Lemmas by induction</a></nav>
 </section>
-<section class="band mod" id="m7">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">7</div><div class="stg">Writing proofs</div></div>
-<div class="main">
-<h2><span class="vh">Module 7: </span>Lemmas by induction</h2>
+<section class="pane" id="m7">
+<p class="kick">Module 7 · Writing proofs</p>
+<h2>Lemmas by induction</h2>
 <p class="you">You write proofs by cases over lists</p>
 <p>This crate calls <code>count_equal</code> from the module 6 solution twice. The contract of <code>count_in_both</code> is about <code>occurrences key (a ++ b)</code>, where <code>++</code> joins lists. Proving it needs a fact about <code>occurrences</code> and <code>++</code> for all lists, which takes induction, and tactics do not do induction.</p><p>A lemma is a named proof whose type is its statement. A proof by induction on a list has a case for <code>[]</code> and a case for <code>x ∷ xs</code> that calls itself on <code>xs</code>:</p><div class="code"><div class="ch"><span>proofs/Lib.antt</span><button class="cp" type="button">Copy</button></div><pre><code>-- A worked example, not used by the tactic: the length of `xs ++ ys`.
 -- The statement is a type: &quot;for all lists xs and ys, length (xs ++ ys) equals length xs + length ys&quot;.
@@ -716,14 +653,11 @@ occurrences-bound _ [] = grind
 occurrences-bound key (x ∷ xs) = grind (occurrences-bound key xs)
 
 pub ruleset default_tactic = (auto, occurrences-append, occurrences-bound)</code></pre></div></details></div>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#m6"><small>Previous</small>6. Loop invariants and measures</a><a class="pg nx" href="#m8"><small>Next</small>8. Contracts that prove too little</a></nav>
 </section>
-<section class="band mod" id="m8">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">8</div><div class="stg">Specs and programs</div></div>
-<div class="main">
-<h2><span class="vh">Module 8: </span>Contracts that prove too little</h2>
+<section class="pane" id="m8">
+<p class="kick">Module 8 · Specs and programs</p>
+<h2>Contracts that prove too little</h2>
 <p class="you">You write contracts strong enough to catch bugs</p>
 <p>A contract can be proved and still say less than intended, and the build does not warn about it. This starter builds, but each function contradicts its doc comment, for one of three reasons described in <code>docs/THREAT_MODEL_DETAILS.md</code>:</p><ul><li>A constant in a clause pattern is a new variable. <code>Some LIMIT</code> matches any <code>Some</code>.</li><li>Subtraction on natural numbers stops at 0.</li><li><code>result ≤ 255</code> holds for every <code>u8</code>.</li></ul><p><code>elim x [ pattern ↦ P | .. ]</code> is a <code>match</code> in a clause, and <code>types.LIMIT</code> is the constant <code>LIMIT</code>. To test a contract, break the body and check that the build fails. A real case is described in <a href="https://modulovalue.com/blog/bugs-in-a-verified-parser/">Three bugs in Anthropic&#x27;s verified Rattle parser</a>.</p>
 <div class="ex"><h3>Exercise 8</h3><p class="goal">Make each contract say what its doc comment says, then fix the body.</p><ol><li>Rewrite a contract and rerun the command. If the build still accepts the old body, the contract is still too weak.</li><li>Fix the body.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m08_pitfalls/starter:m08_starter.dev</code></pre></div><p class="done">The exercise is complete when each contract matches its doc comment and the <code>.dev</code> command prints nothing.</p><div class="code"><div class="ch"><span>m08_pitfalls/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 8. This crate verifies, and every function in it is wrong.
@@ -788,14 +722,11 @@ pub fn half_up(x: u8) -&gt; u8
 {
     x / 2 + x % 2
 }</code></pre></div></details></div>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#m7"><small>Previous</small>7. Lemmas by induction</a><a class="pg nx" href="#m9"><small>Next</small>9. Type invariants and models</a></nav>
 </section>
-<section class="band mod" id="m9">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">9</div><div class="stg">Specs and programs</div></div>
-<div class="main">
-<h2><span class="vh">Module 9: </span>Type invariants and models</h2>
+<section class="pane" id="m9">
+<p class="kick">Module 9 · Specs and programs</p>
+<h2>Type invariants and models</h2>
 <p class="you">You write a <code>ghost</code> invariant and a model</p>
 <p>A <code>ghost</code> field states a condition on a type. Every method that changes a value must prove the condition still holds, and every method may assume it.</p><p><code>ghost even: { n % 2 ≡ 0 }</code> exists only in proofs. <code>impl Model for Even</code> says how contracts see the type: <code>ghost Value = { ℕ }</code> makes it a number, and <code>ghost Even = { λ n. n }</code> computes that number from the fields. In errors, <code>fields_of-self.n</code> is the field <code>n</code>.</p>
 <div class="ex"><h3>Exercise 9</h3><p class="goal">Replace <code>bump</code> with <code>add_two</code> and extend the contract of <code>get</code>.</p><ol><li>Remove <code>bump</code>, which cannot keep the number even.</li><li>Add <code>pub fn add_two(&amp;mut self)</code> with the clauses of <code>bump</code>, using 2 instead of 1. Module 10 calls it.</li><li>Add <code>ensures even { result % 2 ≡ 0 }</code> to <code>get</code>.</li></ol><div class="code"><div class="ch"><span>Run from rattle/</span><button class="cp" type="button">Copy</button></div><pre><code>bazel run //learn/course/m09_types/starter:m09_starter.dev</code></pre></div><p class="done">The exercise is complete when the <code>.dev</code> command prints nothing.</p><div class="code"><div class="ch"><span>m09_types/starter/src/lib.rt</span><button class="cp" type="button">Copy</button></div><pre><code>// Exercise 9.
@@ -880,14 +811,11 @@ impl Even {
         self.n += 2;
     }
 }</code></pre></div></details></div>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#m8"><small>Previous</small>8. Contracts that prove too little</a><a class="pg nx" href="#m10"><small>Next</small>10. A program from verified parts</a></nav>
 </section>
-<section class="band mod" id="m10">
-<div class="wrap mgrid">
-<div class="rail"><div class="big" aria-hidden="true">10</div><div class="stg">Specs and programs</div></div>
-<div class="main">
-<h2><span class="vh">Module 10: </span>A program from verified parts</h2>
+<section class="pane" id="m10">
+<p class="kick">Module 10 · Specs and programs</p>
+<h2>A program from verified parts</h2>
 <p class="you">You write a Rust <code>main</code> on verified crates</p>
 <p>This crate has a <code>main</code> in the Rust dialect that uses the solution crates of modules 6, 7 and 9.</p><div class="code"><div class="ch"><span>m10_capstone/BUILD.bazel</span><button class="cp" type="button">Copy</button></div><pre><code>load(&quot;//bazel:rules.bzl&quot;, &quot;rattle_binary&quot;)
 
@@ -934,13 +862,10 @@ pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre></
 first 9 is at index 3
 even number: 4</code></pre></div>
 <div class="ex"><h3>Exercise 10</h3><p class="goal">Three optional extensions. Each is complete when <code>bazel run //learn/course/m10_capstone</code> builds and runs.</p><ol><li>Call <code>e.add_two()</code> 200 times in a loop. Why can no proof make this build?</li><li>Add <code>count_greater(xs: &amp;[u32], limit: u32) -&gt; usize</code> to <code>m06_loops</code>, with a spec and an invariant, and call it from <code>main</code>.</li><li>Move one of your own functions into a new verified crate. Copy <code>m03_contracts/</code>, rename the target, make it public, and add it to <code>deps</code>.</li></ol></div>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#m9"><small>Previous</small>9. Type invariants and models</a><a class="pg nx" href="#next"><small>Next</small>Summary</a></nav>
 </section>
-<section class="band end" id="next">
-<div class="wrap mgrid">
-<div class="rail"><div class="stg">After module 10</div></div>
-<div class="main">
+<section class="pane" id="next">
+<p class="kick">After module 10</p>
 <h2>Summary</h2>
 <table class="stack"><thead><tr><th>Idea</th><th>Rust</th><th>Rattle</th><th>Module</th></tr></thead><tbody>
 <tr><td>Panics and termination</td><td>Any function may panic or loop</td><td><code>#[total]</code>: proved never to panic and always to return</td><td>2</td></tr>
@@ -956,14 +881,23 @@ even number: 4</code></pre></div>
 </tbody></table>
 <p>To go further, read these in the Rattle repository: <code>tests/programs/cat</code> has contracts about IO, <code>examples/exprc</code> is a verified compiler, and <code>docs/REFERENCE.md</code> has the full rules.</p>
 <p class="note">Rattle is an unmaintained research preview with known soundness holes, listed in <code>docs/THREAT_MODEL.md</code>.</p>
-</div>
-</div>
+<nav class="pager" aria-label="Previous and next"><a class="pg" href="#m10"><small>Previous</small>10. A program from verified parts</a></nav>
 </section>
+</main>
+</div>
 <script>{
-const navl=[...document.querySelectorAll('nav.toc a[href^="#"]')];
-const byId=new Map(navl.map(a=>[a.getAttribute('href').slice(1),a]));
-const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){navl.forEach(a=>a.removeAttribute('aria-current'));const a=byId.get(e.target.id);if(a){a.setAttribute('aria-current','location');a.scrollIntoView({block:'nearest',inline:'nearest'})}}},{rootMargin:'-30% 0px -60% 0px'});
-for(const id of byId.keys()){const el=document.getElementById(id);if(el)spy.observe(el)}
+document.documentElement.classList.add('js');
+const panes=[...document.querySelectorAll('.pane')];
+const navs=[...document.querySelectorAll('.side a,.mbar a')];
+function show(){
+  const t=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const pane=(t&&t.closest('.pane'))||panes[0];
+  for(const p of panes)p.hidden=p!==pane;
+  for(const a of navs){if(a.getAttribute('href')==='#'+pane.id){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')}
+  if(t&&t!==pane)t.scrollIntoView();else window.scrollTo(0,0);
+}
+addEventListener('hashchange',show);show();
+addEventListener('load',()=>setTimeout(show,0));
 }</script>
 <script>
 {
