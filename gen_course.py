@@ -374,12 +374,16 @@ def module_html(n, m):
     if "solution" in ex:
         note = f'<p class="note">{inline(ex["solution_note"])}</p>' if "solution_note" in ex else ""
         exb.append(f'<details><summary>Solution, as verified in <code>learn/course/{m["dir"]}/</code></summary>{note}{files(ex["solution"])}</details>')
+    stage, what = _where[m["id"]]
     return f'''<section class="band mod" id="{m["id"]}">
-<div class="wrap">
-<div class="num">Module {n}</div>
-<h2>{inline(m["title"])}</h2>
+<div class="wrap mgrid">
+<div class="rail"><div class="big" aria-hidden="true">{n}</div><div class="stg">{html.escape(stage)}</div></div>
+<div class="main">
+<h2><span class="vh">Module {n}: </span>{inline(m["title"])}</h2>
+<p class="you">You write {inline(what)}</p>
 {"".join(blocks)}
 <div class="ex">{"".join(exb)}</div>
+</div>
 </div>
 </section>'''
 
@@ -392,6 +396,7 @@ STAGES = [
     ("Specs and programs", [("m8", "contracts strong enough to catch bugs"), ("m9", "a `ghost` invariant and a model"), ("m10", "a Rust `main` on verified crates")]),
 ]
 _num = {m["id"]: (i + 1, m) for i, m in enumerate(MODULES)}
+_where = {mid: (name, what) for name, rows in STAGES for mid, what in rows}
 assert sorted(x for _, rows in STAGES for x, _ in rows) == sorted(_num), "every module in exactly one stage"
 steps = "".join(
     f'<div class="stage"><h2 class="sh">{html.escape(name)}</h2><ol class="mods">'
@@ -403,7 +408,7 @@ steps = "".join(
     + "</ol></div>"
     for name, rows in STAGES
 )
-links = "".join(f'<a href="#{m["id"]}">{i + 1}</a>' for i, m in enumerate(MODULES))
+links = "".join(f'<a href="#{m["id"]}" title="{html.escape(m["title"])}">{i + 1}</a>' for i, m in enumerate(MODULES))
 body = "\n".join(module_html(i + 1, m) for i, m in enumerate(MODULES))
 
 page = f'''<!DOCTYPE html>
@@ -412,7 +417,7 @@ page = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rattle for Rust developers</title>
-<meta name="claude:search" content="A step-by-step course that teaches Rattle, a verified Rust-like language, to Rust developers. Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants, each with a worked example, a failing starter exercise, the real compiler output, hints and a verified solution. Dark page that opens with a syllabus of the ten modules in four stages.">
+<meta name="claude:search" content="A step-by-step course that teaches Rattle, a verified Rust-like language, to Rust developers. Ten modules go from plain Rust to contracts, loop invariants, lemmas and type invariants, each with a worked example, a failing starter exercise, the real compiler output, hints and a verified solution. Dark plum page that opens with a code window and the build error it causes, then a syllabus of the ten modules in four stages; each module has a large rose number beside its text.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -421,7 +426,7 @@ page = f'''<!DOCTYPE html>
 *{{box-sizing:border-box;min-width:0}}
 html{{scroll-padding-top:64px;scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){{html{{scroll-behavior:auto}}}}
-body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}}
 .band{{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}}
 .wrap{{max-width:1040px;margin:0 auto}}
 h1,h2{{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0 0 16px}}
@@ -432,8 +437,31 @@ p,li{{max-width:70ch;color:var(--soft)}}
 a{{color:var(--rose)}}
 code{{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}}
 p code,li code,summary code,.vs code{{background:#2e1d33;padding:1px 5px;border-radius:4px;color:#fff}}
-.hero{{display:grid;gap:clamp(20px,3vw,36px)}}.hero>div:first-child{{max-width:760px}}
-@media(max-width:820px){{.hero{{grid-template-columns:minmax(0,1fr)}}}}
+.hero{{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(8px,3vw,40px)}}
+@media(max-width:900px){{.hero{{grid-template-columns:minmax(0,1fr);min-height:0}}}}
+h1{{font-size:clamp(40px,6vw,72px);letter-spacing:-.01em}}
+.pic{{margin:0;display:grid;gap:14px}}
+.win,.term{{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 48px -20px #000}}
+.win{{background:#140b18;margin-right:clamp(0px,6%,48px)}}
+.term{{background:#1d0d16;margin-left:clamp(0px,6%,48px);margin-top:-4px}}
+.wh{{font:13px "JetBrains Mono",ui-monospace,monospace;color:var(--dusk);padding:9px 14px;background:#2a1a30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.term .wh{{background:#3a1d2a;color:#ffb3c1}}
+.pic pre{{background:transparent;padding:16px 18px}}
+.pic .win code{{font-size:clamp(14px,1.6vw,17px)}}
+.pic .term code{{color:#ffd5dd;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}}.pic .term pre{{padding-left:2.4em;text-indent:-1.4em}}
+.pic mark{{background:#5a2238;color:#fff;border-radius:4px;padding:1px 3px;box-shadow:0 0 0 1px var(--rose)}}
+.pic .e{{color:var(--rose);font-weight:600}}.pic b{{color:#fff;font-weight:400}}
+figcaption{{font-size:14px;color:var(--dusk)}}figcaption code{{color:#fff}}
+.sylband{{background:#140b18;border-block:1px solid var(--line)}}
+.mgrid{{display:grid;grid-template-columns:150px minmax(0,780px);gap:clamp(16px,3vw,40px);max-width:1040px}}
+.rail{{position:relative}}
+.big{{font:300 clamp(64px,8vw,112px)/.9 "Inter Tight",sans-serif;color:var(--rose)}}
+.stg{{font-size:14px;color:var(--dusk);margin-top:10px;font-weight:600}}
+.main>p,.main li{{max-width:none}}
+.you{{font-size:17px;color:#fff;margin:-6px 0 24px;padding-left:12px;border-left:2px solid var(--dusk)}}
+.vh{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:760px){{.mgrid{{grid-template-columns:minmax(0,1fr)}}.rail{{display:flex;align-items:baseline;gap:14px}}.big{{font-size:56px}}.stg{{margin:0}}}}
+nav a[aria-current]{{background:var(--panel);color:var(--rose);box-shadow:inset 0 -2px 0 var(--rose)}}
 .lede{{font-size:18px;color:var(--soft)}}
 .syl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}}
 .stage{{background:var(--panel);border-radius:14px;padding:14px 12px 10px;border-top:3px solid var(--dusk)}}
@@ -447,7 +475,7 @@ h2.sh{{font:600 14px/1.3 Inter,sans-serif;color:var(--dusk);margin:0 0 6px 8px}}
 .mw{{font-size:14px;color:var(--soft);line-height:1.35}}
 .mw code{{font-size:.85em;white-space:nowrap}}
 nav.toc{{position:sticky;top:0;z-index:5;background:rgba(26,15,31,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}}
-nav .scroll{{display:flex;gap:4px;align-items:center;max-width:1040px;margin:0 auto;padding:8px 0}}
+nav .scroll{{display:flex;gap:4px;align-items:center;padding-block:8px}}@media(min-width:1150px){{nav .scroll.band{{padding-inline:calc((100% - 1040px)/2)}}}}
 nav a{{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;text-decoration:none;color:var(--soft);border-radius:8px;font-weight:600}}
 nav a:hover,nav a:focus-visible{{background:var(--panel);color:#fff;outline:2px solid var(--rose)}}
 nav .lbl{{flex:none;color:var(--dusk);font-size:14px;padding-right:8px}}
@@ -495,39 +523,50 @@ td:first-child{{color:#fff}}
 <p class="lede">A course in ten modules for programmers who know Rust. Each module introduces one part of Rattle and ends with an exercise: a small crate that does not build until you fix it.</p>
 <p>The compiler output shown on this page comes from real builds, and every solution was verified with a Rattle compiler bootstrapped from source. The exercises are in <a href="https://github.com/dagoonline/rattle-for-rustaceans">github.com/dagoonline/rattle-for-rustaceans</a>. This course is not affiliated with Anthropic.</p>
 </div>
-<div>
-<div class="syl" role="navigation" aria-label="Syllabus">{steps}</div>
-</div>
+<figure class="pic">
+<div class="win"><div class="wh">src/lib.rt</div><pre><code>#[total]
+pub fn average(a: u8, b: u8) -&gt; u8 {{
+    <mark>(a + b)</mark> / 2
+}}</code></pre></div>
+<div class="term"><div class="wh">$ bazel run //learn/course/m02_obligations/starter:m02_starter.dev</div><pre><code><span class="e">error:</span> `average` has goals that its tactic doesn't prove
+    goal overflow_add-result, line …: <b>(args.a + args.b) &lt; (2 ^ 8)</b>
+      -- The hypotheses hold, and the goal fails, …
+         at `known.args.a` = <b>`255`</b></code></pre></div>
+<figcaption>Module 2. The build will not accept <code>(a + b) / 2</code> on <code>u8</code>, and says why: with <code>a = 255</code> the sum overflows.</figcaption>
+</figure>
 </div>
 </header>
+<section class="band sylband" aria-label="Syllabus">
+<div class="wrap"><div class="syl">{steps}</div></div>
+</section>
 <nav class="toc" aria-label="Modules"><div class="scroll band" style="padding-block:0"><span class="lbl">Modules</span><a href="#setup">Setup</a>{links}<a href="#next">Summary</a></div></nav>
 <section class="band setup" id="setup">
-<div class="wrap">
+<div class="wrap mgrid">
+<div class="rail"><div class="stg">Before module 1</div></div>
+<div class="main">
 <h2>Setup</h2>
-<div class="cols">
-<div>
+
 <p>You need x86-64 Linux with AVX2, and a checkout of <a href="https://github.com/anthropics/rattle">anthropics/rattle</a>. The course was verified at commit <code>3237c14</code>. Build the compiler with <code>./bootstrap.sh</code> in its <code>rattle/</code> folder. This takes about three hours on 12 cores. The script needs GNU coreutils; if <code>ls --version</code> reports uutils, put GNU's tools first on <code>PATH</code>. Install Bazelisk as <code>bazel</code>. The first build of a course crate also checks Rattle's program logic and standard library. This takes about four minutes and 9&nbsp;GB of disk, and the result is cached.</p>
 <p>Then clone the exercises into the checkout. The folder name matters, because the build labels are <code>//learn/course/...</code>:</p>
 {code("cd rattle   # the rattle/ folder inside your checkout, next to build/" + chr(10) + "git clone https://github.com/dagoonline/rattle-for-rustaceans.git learn/course" + chr(10) + "bazel build //learn/course/...   # verifies every solution", "Get the exercises")}
 <p>Contract clauses, specs and proofs are written in AnTT, the proof assistant that comes with Rattle. A crate keeps code, specs and proofs in separate folders. What a crate guarantees is stated by the contracts in <code>src/</code> and the definitions in <code>specs/</code>. The build checks <code>proofs/</code>, so readers of a crate do not need to read it. You will write proofs from module 6 on.</p>
-</div>
-<div>
 <table class="stack"><thead><tr><th>Path</th><th>Holds</th></tr></thead><tbody>
 <tr><td><code>src/</code></td><td>Code and contracts, <code>.rt</code> (or <code>.rs</code> for the Rust dialect)</td></tr>
 <tr><td><code>specs/</code></td><td>AnTT definitions that contracts use</td></tr>
 <tr><td><code>proofs/</code></td><td>AnTT proofs, invariants and lemmas</td></tr>
 <tr><td><code>BUILD.bazel</code></td><td>A <code>rattle_library</code> or <code>rattle_binary</code></td></tr>
 </tbody></table>
-</div>
-</div>
 {cmd("bazel build //learn/course/...                                  # every solution, fully verified" + chr(10) + "bazel run //learn/course/m03_contracts/starter:m03_starter.dev    # one exercise, fast recheck" + chr(10) + "bazel build //learn/course/m03_contracts/starter:m03_starter      # the same, fully verified")}
 <p>Each exercise is a starter crate that fails to build. Its <code>.dev</code> command rechecks only what changed and takes about a second. Run it, read the first error, edit the files under <code>starter/</code>, and repeat until it prints nothing. For a full verification, run <code>bazel build</code> on the same label without <code>.dev</code>, as in the last command above.</p>
 <p>The build accepts code only after it has proved a set of facts about it, called goals. A tactic is an automatic prover that tries to prove each goal. When it fails, the build prints the goal, the facts it had, and usually a counterexample. Module 2 explains how to read this output.</p>
 </div>
+</div>
 </section>
 {body}
 <section class="band end" id="next">
-<div class="wrap">
+<div class="wrap mgrid">
+<div class="rail"><div class="stg">After module 10</div></div>
+<div class="main">
 <h2>Summary</h2>
 <table class="stack"><thead><tr><th>Idea</th><th>Rust</th><th>Rattle</th><th>Module</th></tr></thead><tbody>
 <tr><td>Panics and termination</td><td>Any function may panic or loop</td><td><code>#[total]</code>: proved never to panic and always to return</td><td>2</td></tr>
@@ -544,7 +583,14 @@ td:first-child{{color:#fff}}
 <p>For further reading in the Rattle repository: <code>tests/programs/cat</code> has contracts about IO, <code>examples/exprc</code> is a complete verified compiler, <code>docs/BY_HAND.md</code> covers raw pointers, and <code>docs/REFERENCE.md</code> has the full rules.</p>
 <p class="note">Rattle is an unmaintained research preview and has known soundness holes. <code>docs/THREAT_MODEL.md</code> lists them.</p>
 </div>
+</div>
 </section>
+<script>{{
+const navl=[...document.querySelectorAll('nav.toc a[href^="#"]')];
+const byId=new Map(navl.map(a=>[a.getAttribute('href').slice(1),a]));
+const spy=new IntersectionObserver(es=>{{for(const e of es)if(e.isIntersecting){{navl.forEach(a=>a.removeAttribute('aria-current'));const a=byId.get(e.target.id);if(a){{a.setAttribute('aria-current','location');a.scrollIntoView({{block:'nearest',inline:'nearest'}})}}}}}},{{rootMargin:'-30% 0px -60% 0px'}});
+for(const id of byId.keys()){{const el=document.getElementById(id);if(el)spy.observe(el)}}
+}}</script>
 <script>
 {{
   for (const b of document.querySelectorAll('.cp')) {{
