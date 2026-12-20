@@ -128,7 +128,7 @@ MODULES = [
             ('files', [
                 'm03_contracts/specs/Lib.antt',
             ]),
-            ('p', 'Clauses and specs are written in AnTT and never run. Unsigned integers appear in them as natural numbers (`ℕ`), on which `-` stops at 0. Signed integers are `ℤ`, with their own operators such as `<ℤ`. `≡` is equality, `×` is and, `→` is implies. Functions are applied without parentheses: `specs.larger x y`. In the spec, `abbrev pub` makes a definition visible to clauses and tactics, and `cond (ltb x y) y x` means `if x < y { y } else { x }`.'),
+            ('p', 'The text inside `requires { }` and `ensures { }`, and the definitions in `specs/`, are written in AnTT. The prover uses them at build time; they are not compiled into the program. In them, a `u8` or `usize` value is a mathematical natural number (`ℕ`): `a + b` never overflows, and `a - b` is 0 when `b > a`, with no error. Signed integers are `ℤ`, with their own operators such as `<ℤ`. `≡` is equality, `×` is and, `→` is implies. Functions are applied without parentheses: `specs.larger x y`. In the spec, `abbrev pub` makes a definition visible to clauses and tactics, and `cond (ltb x y) y x` means `if x < y { y } else { x }`.'),
             ('p', '`requires` states what the caller must prove. `specs.clamp lo hi x` takes its arguments in a different order from `clamp(x, lo, hi)`.'),
             ('p', 'In a goal, the text inside `⟦ ⟧` is your clause, and `where` says what each name stands for. `if-x-lo.value` is the value of the `if x < lo` expression.'),
         ],
