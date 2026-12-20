@@ -98,8 +98,8 @@ MODULES = [
         'exercise': {
             'goal': 'Make the crate build without changing the signatures.',
             'steps': [
-                'Fix `discard`. `r` goes out of scope unused.',
-                'Fix `average`. `a + b` can overflow. The result must stay the floor of `(a + b) / 2`: 255 for `(255, 255)` and 1 for `(1, 2)`. Nothing checks this yet.',
+                '`discard` fails because `r` goes out of scope unused. Fix it.',
+                '`average` fails because `a + b` can overflow. Rewrite it so that it still returns the floor of `(a + b) / 2`, for example 255 for `(255, 255)` and 1 for `(1, 2)`. Nothing checks the result until module 3.',
             ],
             'cmd': 'bazel run //learn/course/m02_obligations/starter:m02_starter.dev',
             'done': 'the `.dev` command prints nothing.',
@@ -158,7 +158,7 @@ MODULES = [
         'title': 'Preconditions and callers',
         'body': [
             ('p', '`xs[i]` is a goal. `requires { i < length xs.now }` moves it to the callers, which must prove it at each call. Nothing is checked at run time. A caller sees the contract of `get`, not its body.'),
-            ('p', 'New in the starter: `#![targets("x86_64-linux")]` fixes `usize` at 64 bits. `xs.now` is the slice behind the reference, as a list. `length` and `item_at` work on lists, and `ghost { .. }` imports them for clauses.'),
+            ('p', 'In the starter, `#![targets("x86_64-linux")]` fixes `usize` at 64 bits. `xs.now` is the slice behind the reference, as a list. `length` and `item_at` work on lists, and `ghost { .. }` imports them for clauses.'),
         ],
         'exercise': {
             'goal': 'Give `get` a precondition and make `first_or` meet it.',
@@ -227,13 +227,13 @@ MODULES = [
                 '`λ now. P` maps the loop state to a fact. `now.count` is the variable `count`, and `now.x-iterator` is the part of the slice not yet visited. A reference is `now.xs.now` in an invariant and `now.xs` in a measure.',
                 '`(j : ℕ) → P` means `P` for every `j`. `≢` is not equal.',
             ]),
-            ('p', 'Inside and after the loop the build knows only what the invariant says, including any bound needed against overflow.'),
+            ('p', 'Inside and after the loop, the build knows only what the invariant states, so any bound needed to rule out overflow has to be part of it.'),
             ('files', [
                 'm06_loops/starter/proofs/Invariants.antt',
             ]),
         ],
         'exercise': {
-            'goal': 'Fix the proofs. The code and contracts are correct. The first build reports two errors, and the third appears after both are fixed.',
+            'goal': 'Only the proofs need changes. The first build reports two errors, and a third appears after both are fixed.',
             'steps': [
                 'Add a bound on `now.count` to `loop-x`, with `×`.',
                 'Add `loop-i-measure` to `find`.',
@@ -262,7 +262,7 @@ MODULES = [
         'dir': 'm07_lemmas',
         'title': 'Lemmas by induction',
         'body': [
-            ('p', 'This crate calls `count_equal` from the module 6 solution twice. The contract of `count_in_both` is about `occurrences key (a ++ b)`, where `++` joins lists. Proving it needs a fact about `occurrences` and `++` for all lists, which takes induction. Tactics do not do induction.'),
+            ('p', 'This crate calls `count_equal` from the module 6 solution twice. The contract of `count_in_both` is about `occurrences key (a ++ b)`, where `++` joins lists. Proving it needs a fact about `occurrences` and `++` for all lists, which takes induction, and tactics do not do induction.'),
             ('p', 'A lemma is a named proof whose type is its statement. A proof by induction on a list has a case for `[]` and a case for `x ∷ xs` that calls itself on `xs`:'),
             ('snippet', 'm07_lemmas/proofs/Lib.antt', '-- A worked example', 'proofs/Lib.antt'),
             ('p', 'Lemmas listed in `pub ruleset default_tactic = (auto, ..)` are available for every goal.'),
@@ -295,7 +295,7 @@ MODULES = [
         'dir': 'm08_pitfalls',
         'title': 'Contracts that prove too little',
         'body': [
-            ('p', 'A contract can be proved and still say less than intended, and the build does not warn about it. This starter builds, but each function contradicts its doc comment. The causes, from `docs/THREAT_MODEL_DETAILS.md`:'),
+            ('p', 'A contract can be proved and still say less than intended, and the build does not warn about it. This starter builds, but each function contradicts its doc comment, for one of three reasons described in `docs/THREAT_MODEL_DETAILS.md`:'),
             ('list', [
                 'A constant in a clause pattern is a new variable. `Some LIMIT` matches any `Some`.',
                 'Subtraction on natural numbers stops at 0.',
@@ -306,7 +306,7 @@ MODULES = [
         'exercise': {
             'goal': 'Make each contract say what its doc comment says, then fix the body.',
             'steps': [
-                'Rewrite a contract. The build must now reject the old body. If it does not, the contract is still too weak.',
+                'Rewrite a contract and rerun the command. If the build still accepts the old body, the contract is still too weak.',
                 'Fix the body.',
             ],
             'cmd': 'bazel run //learn/course/m08_pitfalls/starter:m08_starter.dev',
@@ -337,7 +337,7 @@ MODULES = [
         'exercise': {
             'goal': 'Replace `bump` with `add_two` and extend the contract of `get`.',
             'steps': [
-                '`bump` cannot keep the number even. Remove it.',
+                'Remove `bump`, which cannot keep the number even.',
                 'Add `pub fn add_two(&mut self)` with the clauses of `bump`, using 2 instead of 1. Module 10 calls it.',
                 'Add `ensures even { result % 2 ≡ 0 }` to `get`.',
             ],
@@ -361,7 +361,7 @@ MODULES = [
         'dir': 'm10_capstone',
         'title': 'A program from verified parts',
         'body': [
-            ('p', 'A `main` in the Rust dialect that uses the solution crates of modules 6, 7 and 9.'),
+            ('p', 'This crate has a `main` in the Rust dialect that uses the solution crates of modules 6, 7 and 9.'),
             ('files', [
                 'm10_capstone/BUILD.bazel',
                 'm10_capstone/src/main.rs',
@@ -376,7 +376,7 @@ MODULES = [
             ('out', '3 appears 3 times in the morning\n3 appears 4 times all day\nfirst 9 is at index 3\neven number: 4', 'Output'),
         ],
         'exercise': {
-            'goal': 'Extensions. Each is done when `bazel run //learn/course/m10_capstone` works.',
+            'goal': 'Three optional extensions. Each is complete when `bazel run //learn/course/m10_capstone` builds and runs.',
             'steps': [
                 'Call `e.add_two()` 200 times in a loop. Why can no proof make this build?',
                 'Add `count_greater(xs: &[u32], limit: u32) -> usize` to `m06_loops`, with a spec and an invariant, and call it from `main`.',
@@ -579,8 +579,8 @@ td:first-child{{color:#fff}}
 <div class="wrap hero">
 <div>
 <h1>Rattle for Rust developers</h1>
-<p class="lede">Ten modules for Rust programmers. Each one ends with an exercise: a crate that does not build until you fix it.</p>
-<p>All compiler output is from real builds, and every solution is verified. Exercises: <a href="https://github.com/dagoonline/rattle-for-rustaceans">github.com/dagoonline/rattle-for-rustaceans</a>. Not affiliated with Anthropic.</p>
+<p class="lede">This course teaches Rattle to Rust programmers in ten modules. Each module ends with an exercise: a crate that does not build until you fix it.</p>
+<p>The exercises are at <a href="https://github.com/dagoonline/rattle-for-rustaceans">github.com/dagoonline/rattle-for-rustaceans</a>. The compiler output on this page comes from real builds, and every solution has been verified. The course is not affiliated with Anthropic.</p>
 </div>
 <figure class="pic">
 <div class="win"><div class="wh">src/lib.rt</div><pre><code>#[total]
@@ -591,7 +591,7 @@ pub fn average(a: u8, b: u8) -&gt; u8 {{
     goal overflow_add-result, line …: <b>(args.a + args.b) &lt; (2 ^ 8)</b>
       -- The hypotheses hold, and the goal fails, …
          at `known.args.a` = <b>`255`</b></code></pre></div>
-<figcaption>From module 2: <code>(a + b) / 2</code> on <code>u8</code> is rejected, because it overflows when <code>a = 255</code>.</figcaption>
+<figcaption>In module 2, the build rejects <code>(a + b) / 2</code> on <code>u8</code> because the sum overflows when <code>a = 255</code>.</figcaption>
 </figure>
 </div>
 </header>
@@ -639,7 +639,7 @@ pub fn average(a: u8, b: u8) -&gt; u8 {{
 <tr><td>Review</td><td>The code and its tests</td><td>Read the contracts and specs</td><td>8</td></tr>
 <tr><td>Type validity</td><td>Private fields</td><td>Ghost invariants and models</td><td>9</td></tr>
 </tbody></table>
-<p>More in the Rattle repository: <code>tests/programs/cat</code> (contracts about IO), <code>examples/exprc</code> (a verified compiler), <code>docs/REFERENCE.md</code> (the full rules).</p>
+<p>To go further, read these in the Rattle repository: <code>tests/programs/cat</code> has contracts about IO, <code>examples/exprc</code> is a verified compiler, and <code>docs/REFERENCE.md</code> has the full rules.</p>
 <p class="note">Rattle is an unmaintained research preview with known soundness holes, listed in <code>docs/THREAT_MODEL.md</code>.</p>
 </div>
 </div>
