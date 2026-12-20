@@ -433,30 +433,29 @@ def module_html(n, m):
     if "solution" in ex:
         note = f'<p class="note">{inline(ex["solution_note"])}</p>' if "solution_note" in ex else ""
         exb.append(f'<details><summary>Solution, as verified in <code>learn/course/{m["dir"]}/</code></summary>{note}{files(ex["solution"])}</details>')
-    stage, what = _where[m["id"]]
+    stage = _where[m["id"]]
     return f'''<section class="pane" id="{m["id"]}">
 <p class="kick">Module {n} · {html.escape(stage)}</p>
 <h2>{inline(m["title"])}</h2>
-<p class="you">You write {inline(what)}</p>
 {"".join(blocks)}
 <div class="ex">{"".join(exb)}</div>
 {pager(m["id"])}
 </section>'''
 
 
-# The syllabus in the page header: the modules in four stages, with what each one has you write.
+# The sidebar: the modules in four stages.
 STAGES = [
-    ("Checked by the build", [("m1", "nothing new: plain Rust"), ("m2", "arithmetic that can't overflow, `#[derive(Drop)]`")]),
-    ("Stating behaviour", [("m3", "`ensures` and a spec"), ("m4", "`requires`"), ("m5", "`.old` and `.new`")]),
-    ("Writing proofs", [("m6", "what each loop keeps true, and why it ends"), ("m7", "proofs by cases over lists")]),
-    ("Specs and programs", [("m8", "contracts strong enough to catch bugs"), ("m9", "a `ghost` invariant and a model"), ("m10", "a Rust `main` on verified crates")]),
+    ("Introduction", ["m1", "m2"]),
+    ("Stating behaviour", ["m3", "m4", "m5"]),
+    ("Writing proofs", ["m6", "m7"]),
+    ("Specs and programs", ["m8", "m9", "m10"]),
 ]
 _num = {m["id"]: (i + 1, m) for i, m in enumerate(MODULES)}
-_where = {mid: (name, what) for name, rows in STAGES for mid, what in rows}
-assert sorted(x for _, rows in STAGES for x, _ in rows) == sorted(_num), "every module in exactly one stage"
+_where = {mid: name for name, rows in STAGES for mid in rows}
+assert sorted(x for _, rows in STAGES for x in rows) == sorted(_num), "every module in exactly one stage"
 steps = "".join(
     f'<p class="sg">{html.escape(name)}</p>'
-    + "".join(f'<a href="#{mid}"><span class="sn">{_num[mid][0]}</span>{inline(_num[mid][1]["title"])}</a>' for mid, _ in rows)
+    + "".join(f'<a href="#{mid}"><span class="sn">{_num[mid][0]}</span>{inline(_num[mid][1]["title"])}</a>' for mid in rows)
     for name, rows in STAGES
 )
 ORDER = [("setup", "Setup")] + [(m["id"], f'{i + 1}. {m["title"]}') for i, m in enumerate(MODULES)] + [("next", "Summary")]
@@ -486,11 +485,11 @@ page = f'''<!DOCTYPE html>
 :root{{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d9cfe3;--dusk:#8f7aa8;--rose:#ff8fa3;--panel:#241628;--line:#3a2840}}
 :root[data-theme=light],:root[data-theme=dark]{{color-scheme:dark}}
 *{{box-sizing:border-box;min-width:0}}
-html{{scroll-padding-top:16px}}
+html{{scroll-padding-top:calc(var(--hh,52px) + 16px)}}
 body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}}
 a{{color:var(--rose)}}
 h1,h2{{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.1;margin:0}}
-h2{{font-size:clamp(26px,3vw,34px);margin-bottom:6px}}
+h2{{font-size:clamp(26px,3vw,34px);margin-bottom:12px}}
 h3{{font:500 19px/1.25 "Inter Tight",Inter,sans-serif;margin:0 0 6px;color:var(--rose)}}
 h3.sub{{color:#fff;font-size:18px;margin:22px 0 2px}}
 p,li{{color:var(--soft)}}
@@ -499,13 +498,14 @@ ul,ol{{padding-left:1.3em;margin:10px 0}}
 li+li{{margin-top:4px}}
 code{{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}}
 p code,li code,summary code,td code,small code{{background:#2e1d33;padding:1px 5px;border-radius:4px;color:#fff}}
-.top{{border-bottom:1px solid var(--line);padding:12px max(16px,3vw)}}
+.bar{{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}}
+.top{{padding:10px max(16px,3vw)}}
 .top .in{{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}}
 h1{{font-size:24px;font-weight:500}}
 h1 a{{color:#fff;text-decoration:none}}
 .top p{{margin:0;font-size:14px;color:var(--dusk)}}
 .shell{{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:0 max(16px,3vw)}}
-.side{{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:18px 0 24px;font-size:14px}}
+.side{{position:sticky;top:var(--hh,52px);align-self:start;max-height:calc(100vh - var(--hh,52px));overflow-y:auto;padding:18px 0 24px;font-size:14px}}
 .side a{{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-radius:8px;color:var(--soft);text-decoration:none;line-height:1.3}}
 .side a:hover,.side a:focus-visible{{background:var(--panel);color:#fff;outline:none}}
 .side a[aria-current]{{background:var(--panel);color:#fff;box-shadow:inset 2px 0 0 var(--rose)}}
@@ -516,7 +516,6 @@ main{{padding:22px 0 40px;max-width:820px}}
 .pane+.pane{{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}}
 .js .pane+.pane{{border:0;margin:0;padding:0}}
 .kick{{margin:0 0 4px;font-size:13px;color:var(--dusk);font-weight:600}}
-.you{{margin:0 0 14px;color:#fff}}
 .code,.out{{margin:12px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}}
 .ch,.oh{{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#2a1a30;padding:3px 6px 3px 12px;font-size:13px;color:var(--dusk)}}
 .oh{{background:#3a1d2a;color:var(--rose);padding:7px 12px}}
@@ -546,19 +545,21 @@ td:first-child{{color:#fff}}
 @media(max-width:900px){{
 .shell{{grid-template-columns:minmax(0,1fr)}}
 .side{{display:none}}
-.mbar{{display:flex;position:sticky;top:0;z-index:5;gap:2px;overflow-x:auto;background:rgba(26,15,31,.96);border-bottom:1px solid var(--line);padding:4px max(16px,3vw)}}
+.mbar{{display:flex;gap:2px;overflow-x:auto;border-top:1px solid var(--line);padding:2px max(16px,3vw)}}
 .mbar a{{flex:none;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0 8px;color:var(--soft);text-decoration:none;font-weight:600;border-radius:8px}}
 .mbar a[aria-current]{{color:var(--rose);background:var(--panel)}}
-html{{scroll-padding-top:64px}}
 main{{padding-top:16px}}
+.top{{padding:8px max(16px,3vw) 2px}}
+h1{{font-size:18px}}
+.top p{{display:none}}
 }}
 @media(max-width:600px){{table{{font-size:13px}}.stack thead{{display:none}}.stack tr{{display:grid;padding-block:8px}}.stack td{{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}}.stack td::before{{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dusk)}}}}
 </style>
 <script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script>
 </head>
 <body>
-<header class="top"><div class="in"><h1><a href="#setup">Rattle for Rust developers</a></h1><p>Ten modules, each ending with an exercise. <a href="https://github.com/dagoonline/rattle-for-rustaceans">Exercises on GitHub</a>. Not affiliated with Anthropic.</p></div></header>
-<nav class="mbar" aria-label="Modules"><a href="#setup">Setup</a>{links}<a href="#next">Summary</a></nav>
+<div class="bar"><header class="top"><div class="in"><h1><a href="#setup">Rattle for Rust developers</a></h1><p><a href="https://github.com/dagoonline/rattle-for-rustaceans">Exercises on GitHub</a>. Not affiliated with Anthropic.</p></div></header>
+<nav class="mbar" aria-label="Modules"><a href="#setup">Setup</a>{links}<a href="#next">Summary</a></nav></div>
 <div class="shell">
 <nav class="side" aria-label="Syllabus"><a href="#setup">Setup</a>{steps}<p class="sg">Wrap-up</p><a href="#next">Summary</a></nav>
 <main>
@@ -597,7 +598,7 @@ main{{padding-top:16px}}
 <tr><td>Review</td><td>The code and its tests</td><td>Read the contracts and specs</td><td>8</td></tr>
 <tr><td>Type validity</td><td>Private fields</td><td>Ghost invariants and models</td><td>9</td></tr>
 </tbody></table>
-<p>To go further, read these in the Rattle repository: <code>tests/programs/cat</code> has contracts about IO, <code>examples/exprc</code> is a verified compiler, and <code>docs/REFERENCE.md</code> has the full rules.</p>
+<p>In the Rattle repository, <code>tests/programs/cat</code> has contracts about IO, <code>examples/exprc</code> is a verified compiler, and <code>docs/REFERENCE.md</code> has the full rules.</p>
 <p class="note">Rattle is an unmaintained research preview with known soundness holes, listed in <code>docs/THREAT_MODEL.md</code>.</p>
 {pager_next}
 </section>
@@ -605,6 +606,8 @@ main{{padding-top:16px}}
 </div>
 <script>{{
 document.documentElement.classList.add('js');
+const bar=document.querySelector('.bar');
+const barRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',bar.offsetHeight+'px'));barRO.observe(bar);
 const panes=[...document.querySelectorAll('.pane')];
 const navs=[...document.querySelectorAll('.side a,.mbar a')];
 function show(){{
