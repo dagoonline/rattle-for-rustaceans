@@ -618,6 +618,12 @@ function show(){{
   for(const p of panes)p.hidden=p!==pane;
   for(const a of navs){{if(a.getAttribute('href')==='#'+pane.id){{a.setAttribute('aria-current','page');a.scrollIntoView({{block:'nearest',inline:'nearest'}})}}else a.removeAttribute('aria-current')}}
   if(t&&t!==pane)t.scrollIntoView();else window.scrollTo(0,0);
+  if(pane.id!==shown){{shown=pane.id;track(location.pathname+'#'+pane.id)}}
+}}
+let shown;
+function track(path){{
+  const gc=window.goatcounter;
+  if(gc&&gc.count)gc.count({{path}});else (window.gcQueue=window.gcQueue||[]).push(path);
 }}
 addEventListener('hashchange',show);show();
 addEventListener('load',()=>setTimeout(show,0));
@@ -634,6 +640,9 @@ addEventListener('load',()=>setTimeout(show,0));
   }}
 }}
 </script>
+<script data-goatcounter="https://dago.goatcounter.com/count" data-goatcounter-settings='{{"no_onload":true}}'
+        async src="//gc.zgo.at/count.js"
+        onload="for(const path of window.gcQueue||[])goatcounter.count({{path}})"></script>
 </body>
 </html>
 '''
